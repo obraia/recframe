@@ -1,0 +1,40 @@
+import { create } from 'zustand'
+import type { Preset } from '@shared/types'
+import { DEFAULT_PRESET } from '@/browser/presets'
+
+export interface RecordSettings {
+  preset: Preset
+  fps: 30 | 60
+  audio: boolean
+  /** Seconds before recording starts (0 = right away). */
+  countdown: 0 | 3 | 5
+  lastUrl: string
+  /** Mobile presets: turn the mouse into touch events (Chromium's touch pointer then shows in the video). */
+  touchInput: boolean
+}
+
+const KEY = 'recframe:settings'
+
+function load(): RecordSettings {
+  const base: RecordSettings = { preset: DEFAULT_PRESET, fps: 60, audio: true, countdown: 3, lastUrl: '', touchInput: false }
+  try {
+    const saved = JSON.parse((localStorage.getItem(KEY) ?? localStorage.getItem('web-recorder:settings')) ?? 'null') as Partial<RecordSettings> | null
+    return saved ? { ...base, ...saved } : base
+  } catch {
+    return base
+  }
+}
+
+export const useSettings = create<RecordSettings & { set: (patch: Partial<RecordSettings>) => void }>()((set, get) => ({
+  ...load(),
+  set: (patch) => {
+    set(patch)
+    const { set: _omit, ...data } = { ...get() }
+    void _omit
+    try {
+      localStorage.setItem(KEY, JSON.stringify(data))
+    } catch {
+      // Private mode or full storage: settings just don't persist.
+    }
+  },
+}))

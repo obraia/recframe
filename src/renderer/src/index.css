@@ -1,0 +1,262 @@
+@import 'tailwindcss';
+
+/* `dark:` variant follows the resolved theme on <html data-theme>. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * `desk:` = desktop layout (sidebar, hover controls). Width alone is not enough: a phone in landscape is
+ * ~850 px wide but only ~400 px tall, so it keeps the phone layout. Keep in sync with `useIsDesktop`.
+ */
+@custom-variant desk (@media (width >= 48rem) and (height >= 31.25rem));
+/* Phone held sideways (never true together with `desk:`). */
+@custom-variant phone-landscape (@media (orientation: landscape) and (height < 31.25rem));
+
+/* Semantic color tokens → utilities like `bg-bg`, `text-fg`, `border-line`, `bg-accent`. */
+@theme inline {
+  --color-bg: var(--sg-bg);
+  --color-surface: var(--sg-surface);
+  --color-surface-2: var(--sg-surface-2);
+  --color-elevated: var(--sg-elevated);
+  --color-fg: var(--sg-fg);
+  --color-muted: var(--sg-muted);
+  --color-line: var(--sg-line);
+  --color-accent: var(--sg-accent);
+  --color-accent-fg: var(--sg-accent-fg);
+  --color-danger: var(--sg-danger);
+  --color-success: var(--sg-success);
+  --color-warning: var(--sg-warning);
+  --color-placeholder: var(--sg-placeholder);
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --sg-bg: #0b0b0f;
+  --sg-surface: #141419;
+  --sg-surface-2: #1c1c23;
+  --sg-elevated: #23232b;
+  --sg-fg: #f2f2f5;
+  --sg-muted: #9a9aa8;
+  --sg-line: #2a2a33;
+  --sg-accent: #8b8cf8;
+  --sg-accent-fg: #0b0b0f;
+  --sg-danger: #f87171;
+  --sg-success: #4ade80;
+  --sg-warning: #fbbf24;
+  --sg-placeholder: #1e1e25;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --sg-bg: #ffffff;
+  --sg-surface: #f6f6f8;
+  --sg-surface-2: #ececf1;
+  --sg-elevated: #ffffff;
+  --sg-fg: #15151a;
+  --sg-muted: #66667a;
+  --sg-line: #e2e2e8;
+  --sg-accent: #4f46e5;
+  --sg-accent-fg: #ffffff;
+  --sg-danger: #dc2626;
+  --sg-success: #16a34a;
+  --sg-warning: #d97706;
+  --sg-placeholder: #e9e9ee;
+}
+
+/* Height of the phone bottom navigation (0 with the desktop sidebar). */
+:root {
+  --bottom-nav-h: 57px;
+}
+@media (orientation: landscape) and (height < 31.25rem) {
+  :root {
+    --bottom-nav-h: 45px;
+  }
+}
+@media (width >= 48rem) and (height >= 31.25rem) {
+  :root {
+    --bottom-nav-h: 0px;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    background: var(--sg-bg);
+  }
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    overscroll-behavior-y: none;
+  }
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--sg-accent);
+    outline-offset: 2px;
+  }
+  input,
+  select,
+  textarea {
+    font-size: 16px; /* avoids iOS zoom on focus */
+  }
+}
+
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility pl-safe {
+  padding-left: env(safe-area-inset-left);
+}
+@utility pr-safe {
+  padding-right: env(safe-area-inset-right);
+}
+@utility no-callout {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Thumbnails fade in once decoded. */
+.sg-fade {
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+.sg-fade[data-loaded='true'] {
+  opacity: 1;
+}
+
+@keyframes sg-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+.sg-skeleton {
+  background: var(--sg-placeholder);
+  animation: sg-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes sg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes sg-viewer-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+@keyframes sg-shot {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sg-seek-flash {
+  15%,
+  65% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Custom input popovers (dropdown on desktop, bottom sheet on mobile). */
+@keyframes sg-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+@keyframes sg-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sg-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* Window areas that drag the window (macOS hidden title bar). */
+@utility app-drag {
+  -webkit-app-region: drag;
+}
+@utility app-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+body {
+  overflow: hidden;
+}
+input,
+select,
+textarea {
+  font-size: 14px;
+}
+
+@keyframes rec-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/*
+ * Scrollbars: thin, rounded and translucent, like the rest of the dark UI. Only the `::-webkit-`
+ * pseudo-elements are used: setting `scrollbar-width`/`scrollbar-color` would make Chromium ignore them.
+ */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  /* The transparent border keeps the thumb clear of the edges. */
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-color: rgb(255 255 255 / 0.14);
+  background-clip: padding-box;
+  min-height: 32px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(255 255 255 / 0.28);
+}
+::-webkit-scrollbar-thumb:active {
+  background-color: rgb(255 255 255 / 0.4);
+}
+::-webkit-scrollbar-button {
+  display: none;
+}
