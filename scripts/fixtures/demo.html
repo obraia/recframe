@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Página de teste</title>
+    <style>
+      body { margin: 0; font: 18px system-ui, sans-serif; background: #f4f4f7; color: #111; }
+      header { padding: 24px 32px; background: #111; color: #fff; font-size: 24px; font-weight: 600; }
+      main { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 32px; }
+      canvas { width: 100%; height: 360px; background: #000; border-radius: 12px; }
+      button { font: inherit; padding: 16px 28px; border: 0; border-radius: 10px; background: #4f46e5; color: #fff; cursor: pointer; }
+      button.on { background: #16a34a; }
+      #count { font-size: 48px; font-weight: 700; margin-top: 16px; }
+      canvas { cursor: grab; }
+      canvas.dragging { cursor: grabbing; }
+      .row { display: flex; flex-wrap: wrap; gap: 12px; }
+      @media (max-width: 700px) { main { grid-template-columns: 1fr; } }
+      .box { padding: 18px; background: #e4e4ea; border-radius: 8px; user-select: none; }
+    </style>
+  </head>
+  <body>
+    <header>Página de teste do gravador</header>
+    <main>
+      <canvas id="c"></canvas>
+      <section>
+        <button id="b">Clique aqui</button>
+        <div id="count">0</div>
+        <input id="pw" type="password" placeholder="senha" />
+        <p id="txt">Um parágrafo de texto comum para o cursor de texto.</p>
+        <p><a id="lnk" href="#x">Um link</a></p>
+        <div class="row">
+          <div id="na" class="box" style="cursor: not-allowed">bloqueado</div>
+          <div id="rs" class="box" style="cursor: ew-resize">redimensionar</div>
+          <div id="wt" class="box" style="cursor: progress">carregando</div>
+        </div>
+      </section>
+    </main>
+    <script>
+      const c = document.getElementById('c'), g = c.getContext('2d')
+      function frame(t) {
+        const w = (c.width = c.clientWidth * devicePixelRatio), h = (c.height = c.clientHeight * devicePixelRatio)
+        g.fillStyle = '#000'; g.fillRect(0, 0, w, h)
+        for (let i = 0; i < 12; i++) {
+          g.fillStyle = `hsl(${(i * 30 + t / 20) % 360} 80% 60%)`
+          g.beginPath(); g.arc(w / 2 + Math.cos(t / 600 + i) * w * 0.35, h / 2 + Math.sin(t / 500 + i * 2) * h * 0.35, 18 * devicePixelRatio, 0, 7); g.fill()
+        }
+        requestAnimationFrame(frame)
+      }
+      requestAnimationFrame(frame)
+      c.addEventListener('pointerdown', () => c.classList.add('dragging'))
+      addEventListener('pointerup', () => c.classList.remove('dragging'))
+      let n = 0
+      document.getElementById('b').onclick = (e) => { e.target.classList.toggle('on'); document.getElementById('count').textContent = ++n }
+    </script>
+  </body>
+</html>
