@@ -99,8 +99,11 @@ This packages the app with [electron-builder](https://www.electron.build/) (sett
 and a `.zip` of the app, for the Mac's own architecture.
 
 The app is signed ad hoc, not with an Apple Developer ID, and is not notarized. It runs on the Mac
-that built it. On another Mac, macOS blocks the first launch of a downloaded copy: right-click the
-app and choose **Open**, or allow it in System Settings → Privacy & Security.
+that built it. On another Mac, macOS blocks the first launch of a downloaded copy. Try to open it
+once, then go to **System Settings → Privacy & Security** and choose **Open Anyway** next to the
+RecFrame message. (On macOS 15 and later, right-click → Open no longer skips this check.)
+
+Ready-made builds are on the [Releases](https://github.com/obraia/recframe/releases) page.
 
 Under `pnpm dev`, the Dock shows "Electron": the name comes from the Electron binary in
 `node_modules`, not from the app. The packaged app shows "RecFrame".
