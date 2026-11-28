@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Acme Insights</title>
+    <!-- A made-up analytics dashboard with mock data, used for the README screenshots. -->
+    <style>
+      :root {
+        --bg: #f6f7fb;
+        --card: #ffffff;
+        --line: #e7e9f1;
+        --fg: #141726;
+        --muted: #6b7085;
+        --accent: #5b5bf6;
+        --accent-soft: #ececfe;
+        --good: #13a36b;
+        --bad: #e0424b;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--fg); font-size: 14px; }
+      .app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+      nav { background: #11132a; color: #c9cbe0; padding: 22px 14px; display: flex; flex-direction: column; gap: 4px; }
+      .brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 16px; padding: 0 10px 22px; }
+      .brand i { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, #7b7bff, #c06bff); display: block; }
+      nav a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: inherit; text-decoration: none; cursor: pointer; }
+      nav a:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+      nav a.on { background: rgba(123, 123, 255, 0.18); color: #fff; }
+      nav a b { width: 16px; height: 16px; border-radius: 5px; border: 2px solid currentColor; opacity: 0.8; }
+      nav .spacer { flex: 1; }
+      nav .me { display: flex; align-items: center; gap: 10px; padding: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+      .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #ffb36b, #ff6b8b); }
+      main { padding: 28px 32px; min-width: 0; }
+      header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+      h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -0.02em; }
+      .sub { color: var(--muted); margin: 0; }
+      .tools { display: flex; gap: 10px; align-items: center; }
+      .search { width: 240px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; }
+      .btn { padding: 10px 16px; border-radius: 10px; border: 0; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+      .btn:hover { filter: brightness(1.08); }
+      .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 16px; }
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+      .kpi p { margin: 0; color: var(--muted); font-size: 13px; }
+      .kpi strong { display: block; font-size: 26px; margin: 8px 0 6px; letter-spacing: -0.02em; }
+      .up { color: var(--good); font-weight: 600; font-size: 12px; }
+      .down { color: var(--bad); font-weight: 600; font-size: 12px; }
+      .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
+      .card h2 { font-size: 15px; margin: 0; }
+      .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+      .seg { display: flex; background: var(--bg); border-radius: 9px; padding: 3px; }
+      .seg button { border: 0; background: none; padding: 6px 12px; border-radius: 7px; font: inherit; font-size: 12px; color: var(--muted); cursor: pointer; }
+      .seg button.on { background: var(--card); color: var(--fg); box-shadow: 0 1px 3px rgba(20, 23, 38, 0.12); font-weight: 600; }
+      svg { display: block; width: 100%; height: auto; }
+      .bars { display: flex; flex-direction: column; gap: 14px; }
+      .bar label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+      .bar span { display: block; height: 8px; border-radius: 4px; background: var(--accent-soft); overflow: hidden; }
+      .bar span i { display: block; height: 100%; border-radius: 4px; background: var(--accent); transition: width 0.5s; }
+      table { width: 100%; border-collapse: collapse; }
+      th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; padding: 0 0 10px; }
+      td { padding: 12px 0; border-top: 1px solid var(--line); }
+      tr.row { cursor: pointer; }
+      tr.row:hover td { background: #fafafe; }
+      .who { display: flex; align-items: center; gap: 10px; }
+      .who i { width: 28px; height: 28px; border-radius: 50%; display: block; }
+      .pill { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+      .paid { background: #e3f6ee; color: var(--good); }
+      .pending { background: #fff4e0; color: #b7791f; }
+      .refunded { background: #fde8ea; color: var(--bad); }
+      .menu-btn { display: none; }
+      @media (max-width: 760px) {
+        .app { grid-template-columns: 1fr; }
+        nav { flex-direction: row; align-items: center; padding: 12px 16px; position: sticky; top: 0; z-index: 2; }
+        nav a, nav .spacer, nav .me { display: none; }
+        .brand { padding: 0; flex: 1; }
+        .menu-btn { display: block; width: 36px; height: 36px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); border: 0; }
+        main { padding: 18px 16px; }
+        header { flex-direction: column; align-items: stretch; }
+        .tools { display: grid; grid-template-columns: 1fr auto; }
+        .search { width: 100%; }
+        .kpis { grid-template-columns: 1fr 1fr; gap: 12px; }
+        .kpi strong { font-size: 21px; }
+        .grid { grid-template-columns: 1fr; }
+        .hide-sm { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <nav>
+        <div class="brand"><i></i>Acme Insights</div>
+        <button class="menu-btn" aria-label="Menu"></button>
+        <a class="on"><b></b>Overview</a>
+        <a><b></b>Revenue</a>
+        <a><b></b>Customers</a>
+        <a><b></b>Products</a>
+        <a><b></b>Reports</a>
+        <a><b></b>Settings</a>
+        <div class="spacer"></div>
+        <div class="me"><span class="avatar"></span><div><div style="color: #fff; font-weight: 600">Maya Chen</div><small>Admin</small></div></div>
+      </nav>
+      <main>
+        <header>
+          <div>
+            <h1>Good morning, Maya</h1>
+            <p class="sub">Here's what happened in your store this week.</p>
+          </div>
+          <div class="tools">
+            <input class="search" id="search" placeholder="Search orders, customers…" />
+            <button class="btn" id="new">New report</button>
+          </div>
+        </header>
+        <section class="kpis">
+          <div class="card kpi"><p>Revenue</p><strong>$84,232</strong><span class="up">▲ 12.4% vs last week</span></div>
+          <div class="card kpi"><p>Orders</p><strong>1,968</strong><span class="up">▲ 8.1%</span></div>
+          <div class="card kpi"><p>Conversion</p><strong>3.42%</strong><span class="up">▲ 0.3 pt</span></div>
+          <div class="card kpi"><p>Refunds</p><strong>$1,204</strong><span class="down">▼ 2.2%</span></div>
+        </section>
+        <section class="grid">
+          <div class="card">
+            <div class="card-head">
+              <h2>Revenue</h2>
+              <div class="seg" id="range"><button>7D</button><button class="on">30D</button><button>90D</button></div>
+            </div>
+            <svg id="chart" viewBox="0 0 640 240" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Top channels</h2></div>
+            <div class="bars" id="bars"></div>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>Recent orders</h2><a style="color: var(--accent); font-weight: 600; cursor: pointer">View all</a></div>
+          <table>
+            <thead><tr><th>Customer</th><th class="hide-sm">Product</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody id="orders"></tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+    <script>
+      // Mock data, generated deterministically so every screenshot looks the same.
+      let seed = 7
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+      const series = { '7D': 7, '30D': 30, '90D': 90 }
+      function draw(range) {
+        seed = series[range] * 13
+        const n = series[range]
+        const pts = []
+        let v = 120
+        for (let i = 0; i < n; i++) {
+          v = Math.max(40, Math.min(210, v + (rnd() - 0.42) * 26))
+          pts.push([(i / (n - 1)) * 640, 240 - v])
+        }
+        const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ')
+        const grid = [60, 120, 180].map((y) => `<line x1="0" x2="640" y1="${y}" y2="${y}" stroke="#eef0f6" />`).join('')
+        document.getElementById('chart').innerHTML = `
+          <defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b5bf6" stop-opacity=".28"/><stop offset="1" stop-color="#5b5bf6" stop-opacity="0"/></linearGradient></defs>
+          ${grid}<path d="${line} L640 240 L0 240 Z" fill="url(#fill)"/><path d="${line}" fill="none" stroke="#5b5bf6" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`
+        const channels = [['Organic search', 38], ['Paid social', 26], ['Email', 18], ['Referral', 11], ['Direct', 7]]
+        document.getElementById('bars').innerHTML = channels
+          .map(([name, p]) => {
+            const w = Math.round(p * (0.8 + rnd() * 0.4))
+            return `<div class="bar"><label><span style="height:auto;background:none">${name}</span><b>${w}%</b></label><span><i style="width:${w * 2.2}%"></i></span></div>`
+          })
+          .join('')
+      }
+      document.getElementById('range').addEventListener('click', (e) => {
+        if (e.target.tagName !== 'BUTTON') return
+        document.querySelectorAll('#range button').forEach((b) => b.classList.toggle('on', b === e.target))
+        draw(e.target.textContent)
+      })
+      document.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => document.querySelectorAll('nav a').forEach((b) => b.classList.toggle('on', a === b))))
+      draw('30D')
+      const orders = [
+        ['Lena Fischer', 'Wireless headphones', '$249.00', 'paid', '#8ec5ff'],
+        ['Rafael Costa', 'Standing desk', '$612.40', 'pending', '#ffc38e'],
+        ['Aiko Tanaka', 'Mechanical keyboard', '$139.90', 'paid', '#b8a6ff'],
+        ['Omar Haddad', '4K monitor', '$389.00', 'refunded', '#9ce3c2'],
+        ['Sofia Rossi', 'Desk lamp', '$59.00', 'paid', '#ffa6c9'],
+      ]
+      document.getElementById('orders').innerHTML = orders
+        .map(([who, what, amount, status, color]) => `<tr class="row"><td><div class="who"><i style="background:${color}"></i>${who}</div></td><td class="hide-sm">${what}</td><td>${amount}</td><td><span class="pill ${status}">${status[0].toUpperCase() + status.slice(1)}</span></td></tr>`)
+        .join('')
+    </script>
+  </body>
+</html>
