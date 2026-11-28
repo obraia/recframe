@@ -18,7 +18,8 @@
     "start": "electron-vite preview",
     "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit",
     "smoke": "electron-vite build && node scripts/smoke.mjs",
-    "screenshots": "electron-vite build && node scripts/screenshots.mjs"
+    "screenshots": "electron-vite build && node scripts/screenshots.mjs",
+    "dist": "electron-vite build && electron-builder --mac"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -27,6 +28,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
     "playwright-core": "^1.65.1",
     "tailwindcss": "^4.3.5",

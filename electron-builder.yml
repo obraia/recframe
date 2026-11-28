@@ -1,0 +1,28 @@
+# Packaging for `pnpm dist`: builds RecFrame.app, a .dmg and a .zip in dist/.
+appId: dev.obraia.recframe
+productName: RecFrame
+copyright: Copyright © 2026 Bryan Diniz
+directories:
+  output: dist
+  buildResources: build
+# Vite already bundles every dependency into out/, so the app needs no node_modules.
+files:
+  - out/**
+  - resources/icon.png
+  - package.json
+  - '!node_modules/**'
+npmRebuild: false
+artifactName: ${productName}-${version}-${arch}.${ext}
+mac:
+  category: public.app-category.video
+  icon: build/icon.icns
+  target:
+    - dmg
+    - zip
+  # No Apple Developer ID: sign ad hoc, so the app runs on Apple silicon. macOS asks for
+  # confirmation the first time it opens a download (right-click → Open).
+  identity: '-'
+  # The hardened runtime only matters for notarization, which needs a Developer ID.
+  hardenedRuntime: false
+dmg:
+  title: ${productName} ${version}

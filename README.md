@@ -86,6 +86,24 @@ pnpm dev
 | `pnpm typecheck` | Type-checks the main and renderer projects |
 | `pnpm smoke` | Builds, then runs the end-to-end test |
 | `pnpm screenshots` | Builds, then regenerates the README screenshots |
+| `pnpm dist` | Builds `RecFrame.app`, a `.dmg` and a `.zip` in `dist/` |
+
+### Building the app
+
+```bash
+pnpm dist
+```
+
+This packages the app with [electron-builder](https://www.electron.build/) (settings in
+`electron-builder.yml`). It writes `dist/mac-arm64/RecFrame.app`, `dist/RecFrame-<version>-arm64.dmg`
+and a `.zip` of the app, for the Mac's own architecture.
+
+The app is signed ad hoc, not with an Apple Developer ID, and is not notarized. It runs on the Mac
+that built it. On another Mac, macOS blocks the first launch of a downloaded copy: right-click the
+app and choose **Open**, or allow it in System Settings → Privacy & Security.
+
+Under `pnpm dev`, the Dock shows "Electron": the name comes from the Electron binary in
+`node_modules`, not from the app. The packaged app shows "RecFrame".
 
 ## Using it
 
@@ -163,6 +181,7 @@ scripts/
   fixtures/          test page (demo.html) and mock dashboard (showcase.html)
 resources/icon.png   app icon (Dock and window)
 build/               icon.icns / icon.ico / icon.png for packaging
+electron-builder.yml packaging settings (pnpm dist)
 docs/                architecture notes, screenshots, GitHub social preview
 ```
 

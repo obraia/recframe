@@ -1,0 +1,5 @@
+allowBuilds:
+  # Downloads the Electron binary.
+  electron: true
+  # Windows installer tooling pulled in by electron-builder; not needed on macOS.
+  electron-winstaller: false
