@@ -141,6 +141,30 @@ Where imported media goes on the timeline:
 - an image starts at 5 s and can be stretched;
 - audio goes to a new audio track at the playhead.
 
+## Languages
+
+The UI speaks English, Spanish and Brazilian Portuguese.
+
+- **Strings**: `src/renderer/src/i18n/`. `pt-BR.ts` defines the keys. `en.ts` and `es.ts` are typed
+  against it, so a missing key fails the type check. Components call `t('key', { params })`, and
+  `tn()` for plurals. Numbers in messages are not grouped (`1920×1080`), but their decimals follow the
+  language (`9:19,5` in Spanish and Portuguese).
+- **Which language**: the record settings keep `language`, either `auto` or a language picked in the
+  header. `auto` matches `navigator.languages`, and anything else falls back to English. `App`
+  applies it before rendering, so switching re-renders the whole UI in place, editor included.
+- **Preset names** are looked up by preset id (`preset.<id>`). The stored label is only a fallback,
+  for custom sizes and old takes.
+- **Main process**: `src/main/i18n.ts` holds the few strings the main process shows itself: the
+  Recording and View menus, and the import dialog. The renderer reports its language over
+  `app:locale`, and the menu is rebuilt. Until then, the main process uses the system's language.
+  Chromium's own menus (File, Edit, Window) follow the system language.
+- **Pinning it**: `RECFRAME_LOCALE=en|es|pt-BR` overrides the saved choice. The main process passes
+  it to the UI as a command-line argument read by the preload. The smoke test pins `pt-BR`, and the
+  screenshots script pins `en`.
+
+To add a language, copy `en.ts` and translate it. Then register it in `LOCALES` and `matchLocale`
+(`i18n/index.ts`), and add its menu strings in `src/main/i18n.ts`.
+
 ## Files on disk
 
 | Where | What |
@@ -165,7 +189,8 @@ variables give it a temporary profile, recordings folder and start page:
 
 - `RECFRAME_USER_DATA`;
 - `RECFRAME_TAKES_DIR`;
-- `RECFRAME_START_URL`.
+- `RECFRAME_START_URL`;
+- `RECFRAME_LOCALE`.
 
 The test also checks that every button in a window drag region is marked `app-no-drag`.
 Playwright's clicks bypass drag regions, but real clicks do not.

@@ -46,6 +46,8 @@ const app = await electron.launch({
     RECFRAME_USER_DATA: path.join(work, 'profile'),
     RECFRAME_TAKES_DIR: takesDir,
     RECFRAME_START_URL: pathToFileURL(path.join(root, 'scripts/fixtures/demo.html')).href,
+    // The checks below look for the Portuguese labels.
+    RECFRAME_LOCALE: 'pt-BR',
   },
 })
 try {

@@ -32,6 +32,8 @@ const app = await electron.launch({
     RECFRAME_USER_DATA: path.join(work, 'profile'),
     RECFRAME_TAKES_DIR: takesDir,
     RECFRAME_START_URL: startUrl,
+    // English UI for the README (the selectors below use the English labels).
+    RECFRAME_LOCALE: 'en',
   },
 })
 
@@ -127,8 +129,8 @@ try {
     win.setContentSize(size.width, size.height)
     win.center()
   }, SIZE)
-  await ui.getByRole('button', { name: 'Gravar' }).waitFor()
-  await ui.getByRole('button', { name: 'Não' }).click()
+  await ui.getByRole('button', { name: 'Record', exact: true }).waitFor()
+  await ui.getByRole('button', { name: 'Off', exact: true }).click()
   await sleep(1500)
   const page = app.windows().find((w) => w.url() === startUrl)
   if (!page) throw new Error('page view not found')
@@ -152,7 +154,7 @@ try {
     await sleep(600)
   }
   const record = async (steps, midShot) => {
-    await ui.getByRole('button', { name: 'Gravar' }).click()
+    await ui.getByRole('button', { name: 'Record', exact: true }).click()
     await sleep(900)
     const k = await viewScale()
     for (const [i, sel] of steps.entries()) {
@@ -160,9 +162,9 @@ try {
       if (midShot && i === 1) await shot(midShot)
     }
     await sleep(500)
-    await ui.getByRole('button', { name: /Parar/ }).click()
-    await ui.getByText(/Gravação salva/).waitFor({ timeout: 30_000 })
-    await ui.getByText(/Gravação salva/).waitFor({ state: 'hidden', timeout: 15_000 })
+    await ui.getByRole('button', { name: /^Stop ·/ }).click()
+    await ui.getByText(/Recording saved/).waitFor({ timeout: 30_000 })
+    await ui.getByText(/Recording saved/).waitFor({ state: 'hidden', timeout: 15_000 })
   }
   const preset = async (name) => {
     await ui.getByRole('button', { name, exact: false }).first().click()
@@ -175,14 +177,14 @@ try {
   await record(['nav a:nth-of-type(2)', '#range button:nth-child(1)', '#range button:nth-child(3)', 'tr.row:nth-child(2)', 'nav a:nth-of-type(1)', '#new'], 'recording')
 
   // Phone.
-  await preset('Celular 6,1')
+  await preset('Phone 6.1')
   await shot('mobile')
   await record(['#range button:nth-child(1)', '#range button:nth-child(3)', '#new'])
 
   // A few more formats for the library.
-  await preset('Quadrado 1:1')
+  await preset('Square 1:1')
   await record(['#range button:nth-child(3)', 'tr.row:nth-child(1)', '#new'])
-  await preset('Tablet paisagem')
+  await preset('Tablet landscape')
   await record(['nav a:nth-of-type(3)', '#range button:nth-child(1)', 'tr.row:nth-child(4)'])
   await preset('Vertical 9:16')
   await record(['#range button:nth-child(1)', '#range button:nth-child(2)', '#new'])
@@ -194,11 +196,11 @@ try {
     for (const [i, t] of list.entries()) if (names[i]) await window.recorder.takes.rename(t.id, names[i])
   }, names)
   await preset('Full HD')
-  await ui.getByRole('button', { name: /Gravações/ }).click()
+  await ui.getByRole('button', { name: /^Recordings/ }).click()
   await sleep(300)
-  await ui.getByRole('button', { name: 'Navegador' }).click()
+  await ui.getByRole('button', { name: 'Browser', exact: true }).click()
   await sleep(300)
-  await ui.getByRole('button', { name: /Gravações/ }).click()
+  await ui.getByRole('button', { name: /^Recordings/ }).click()
   await sleep(1500)
   await shot('library')
 
@@ -207,8 +209,8 @@ try {
   const { duration } = JSON.parse(fs.readFileSync(path.join(takesDir, take, 'meta.json'), 'utf8'))
   const events = JSON.parse(fs.readFileSync(path.join(takesDir, take, 'events.json'), 'utf8'))
   const click = events.filter((e) => e.type === 'down')[2]
-  await ui.locator('article', { hasText: names.at(-1) }).getByTitle('Abrir no editor').click()
-  await ui.getByRole('button', { name: 'Exportar' }).waitFor({ timeout: 20_000 })
+  await ui.locator('article', { hasText: names.at(-1) }).getByTitle('Open in the editor').click()
+  await ui.getByRole('button', { name: 'Export', exact: true }).waitFor({ timeout: 20_000 })
   await sleep(1500)
   const music = path.join(work, 'soundtrack.mp3')
   execFileSync('ffmpeg', [
@@ -219,13 +221,13 @@ try {
   await app.evaluate(({ dialog }, files) => {
     dialog.showOpenDialog = async () => ({ canceled: false, filePaths: files })
   }, [music])
-  await ui.getByRole('button', { name: 'Adicionar mídia' }).click()
-  await ui.getByRole('button', { name: /Importar arquivos/ }).click()
+  await ui.getByRole('button', { name: 'Add media' }).click()
+  await ui.getByRole('button', { name: /Import files/ }).click()
   await sleep(800)
-  await ui.getByRole('button', { name: /Adicionar \(1\)/ }).click()
+  await ui.getByRole('button', { name: /Add \(1\)/ }).click()
   await sleep(1500)
   await ui.getByRole('tab', { name: 'Cursor' }).click()
-  const timeline = ui.getByRole('group', { name: 'Linha do tempo' })
+  const timeline = ui.getByRole('group', { name: /^Timeline/ })
   await timeline.focus()
   const t = click.t + 0.12
   for (let i = 0; i < Math.floor(t); i++) await timeline.press('Shift+ArrowRight')

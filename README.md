@@ -23,7 +23,8 @@ chrome or window borders, and logs every mouse move, click, scroll and key press
 that log into a smooth synthetic cursor with click ripples. It also handles cuts, speed changes,
 transitions, framing and extra media, and exports to MP4 or WebM.
 
-> The user interface is in Brazilian Portuguese. The code, comments and docs are in English.
+> The interface speaks English, Spanish and Brazilian Portuguese. It follows the system language,
+> and you can switch it from the header.
 
 ## Features
 
@@ -45,6 +46,7 @@ transitions, framing and extra media, and exports to MP4 or WebM.
   - imported videos, audio and images;
   - exports to MP4 (H.264) or WebM (VP9).
 - **Recordings library**: rename, reveal in Finder, move to trash.
+- **Three languages**: English, Spanish and Brazilian Portuguese, menus included.
 
 ## Screenshots
 
@@ -90,9 +92,9 @@ pnpm dev
 1. Type the address of the app you want to record (for example `http://localhost:5173`).
 2. In the side panel, pick a device, the frame rate, whether to record sound, and a countdown. The
    panel shows the real output size. It warns you when the window is too small for full quality.
-3. Press **Gravar**, or <kbd>⌘⇧R</kbd> from anywhere in the app. Use the page, then stop with the
+3. Press **Record**, or <kbd>⌘⇧R</kbd> from anywhere in the app. Use the page, then stop with the
    same shortcut.
-4. The take opens in the **Gravações** library. Open it in the editor, adjust it and export.
+4. The take opens in the **Recordings** library. Open it in the editor, adjust it and export.
 
 Recordings are stored in `~/Movies/RecFrame/<take>/`:
 
@@ -143,6 +145,7 @@ src/
     cursors.ts       native macOS cursor images (rasterized and cached)
     takes.ts         recordings on disk, media:// serving with Range support
     imports.ts       registry of imported media files
+    i18n.ts          menu and file dialog strings
   preload/
     ui.ts            window.recorder API for the app UI
     page.ts          input and cursor logging inside the recorded page
@@ -152,6 +155,7 @@ src/
     recording/       capture and MediaRecorder pipeline
     library/         recordings grid
     editor/          timeline, preview player, cursor rendering, export
+    i18n/            UI strings: en.ts, es.ts, pt-BR.ts
   shared/types.ts    types shared by every process
 scripts/
   smoke.mjs          end-to-end test (Playwright driving Electron)
@@ -177,7 +181,8 @@ The test starts the app with a temporary profile and recordings folder. Then it:
 
 Environment variables:
 
-- `PRESET="Celular 6,1"` records with another preset, matched by its label (default: `Full HD`).
+- `PRESET="Celular 6,1"` records with another preset, matched by its Portuguese label (default:
+  `Full HD`). The test runs the UI in Portuguese; the screenshots script runs it in English.
 - `TOUCH=1` sends real touch events instead of mouse input.
 
 ## Known limitations
