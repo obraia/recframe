@@ -1,7 +1,21 @@
-# RecFrame
+<p align="center">
+  <img src="resources/icon.png" width="128" height="128" alt="RecFrame icon" />
+</p>
 
-A Chromium-based browser for recording polished screen captures of web apps, with a built-in
-video editor.
+<h1 align="center">RecFrame</h1>
+
+<p align="center">
+  A Chromium-based browser for recording polished screen captures of web apps, with a built-in
+  video editor.
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license" /></a>
+  <img src="https://img.shields.io/badge/platform-macOS-lightgrey.svg" alt="macOS" />
+  <img src="https://img.shields.io/badge/Electron-45-47848f.svg" alt="Electron 45" />
+</p>
+
+![RecFrame recording a web app](docs/screenshots/recording.png)
 
 Pick a device (desktop, phone, tablet or a social media format) and browse your app as usual. Then
 hit record. RecFrame captures the page itself at the exact output resolution, with no browser
@@ -32,6 +46,19 @@ transitions, framing and extra media, and exports to MP4 or WebM.
   - exports to MP4 (H.264) or WebM (VP9).
 - **Recordings library**: rename, reveal in Finder, move to trash.
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Browser with device presets](docs/screenshots/browser.png) | ![Phone preset](docs/screenshots/mobile.png) |
+| **Browser**: pick a device; the panel shows the exact output size. | **Phone preset**: touch, pixel density and mobile user agent. |
+| ![Recordings library](docs/screenshots/library.png) | ![Video editor](docs/screenshots/editor.png) |
+| **Library**: every take, at its own size and format. | **Editor**: timeline, soundtrack, cursor and click effects. |
+
+The app shown in the screenshots is a mock dashboard with made-up data
+([scripts/fixtures/showcase.html](scripts/fixtures/showcase.html)). `pnpm screenshots` regenerates
+the screenshots.
+
 ## Requirements
 
 - Node.js 22+ and [pnpm](https://pnpm.io/).
@@ -56,6 +83,7 @@ pnpm dev
 | `pnpm start` | Runs the built app |
 | `pnpm typecheck` | Type-checks the main and renderer projects |
 | `pnpm smoke` | Builds, then runs the end-to-end test |
+| `pnpm screenshots` | Builds, then regenerates the README screenshots |
 
 ## Using it
 
@@ -127,7 +155,11 @@ src/
   shared/types.ts    types shared by every process
 scripts/
   smoke.mjs          end-to-end test (Playwright driving Electron)
-  fixtures/demo.html test page with links, text, canvas and cursor kinds
+  screenshots.mjs    README screenshots
+  fixtures/          test page (demo.html) and mock dashboard (showcase.html)
+resources/icon.png   app icon (Dock and window)
+build/               icon.icns / icon.ico / icon.png for packaging
+docs/                architecture notes, screenshots, GitHub social preview
 ```
 
 ## End-to-end test
@@ -155,6 +187,10 @@ Environment variables:
 - Clicks inside iframes are not logged, because the preload only runs in the main document.
 - No automatic zoom on clicks, keystroke overlay, microphone narration or background frame yet.
   The event log already stores what those features need.
+
+## License
+
+[MIT](LICENSE) © 2026 Bryan Diniz
 
 ## Acknowledgements
 
