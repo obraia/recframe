@@ -1,4 +1,5 @@
-import { Clapperboard, Globe, Video } from 'lucide-react'
+import { Globe, Video } from 'lucide-react'
+import logo from '@/assets/logo.svg'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import type { Take } from '@shared/types'
 import { BrowserScreen, startRecording } from '@/browser/BrowserScreen'
@@ -54,7 +55,7 @@ export function App() {
     <div className="flex h-dvh flex-col">
       <header className={cn('app-drag flex h-11 shrink-0 items-center gap-1 border-b border-line bg-bg pr-3', window.recorder.platform === 'darwin' ? 'pl-[84px]' : 'pl-3')}>
         <span className="mr-3 flex items-center gap-1.5 text-[13px] font-semibold">
-          <Clapperboard className="size-4 text-accent" />
+          <img src={logo} alt="" className="size-[18px]" draggable={false} />
           RecFrame
         </span>
         <Tab active={screen === 'browser' && !editing} icon={Globe} onClick={() => (setEditing(null), setScreen('browser'))}>

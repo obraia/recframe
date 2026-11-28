@@ -51,6 +51,9 @@ function send(channel: string, ...args: unknown[]) {
   if (win && !win.isDestroyed()) win.webContents.send(channel, ...args)
 }
 
+/** App icon (the window icon on Windows and Linux, the Dock icon on macOS when not packaged). */
+const icon = join(import.meta.dirname, '../../resources/icon.png')
+
 function createWindow() {
   const area = screen.getPrimaryDisplay().workAreaSize
   win = new BrowserWindow({
@@ -62,6 +65,7 @@ function createWindow() {
     backgroundColor: '#0b0b0c',
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
     trafficLightPosition: { x: 14, y: 14 },
+    icon,
     show: false,
     webPreferences: {
       preload: join(import.meta.dirname, '../preload/ui.cjs'),
@@ -196,6 +200,7 @@ void app.whenReady().then(async () => {
   session.defaultSession.protocol.handle('media', serveMedia)
   buildMenu()
   registerIpc()
+  if (process.platform === 'darwin') app.dock?.setIcon(icon)
   createWindow()
   setTimeout(warmCursors, 1500)
   app.on('activate', () => {
