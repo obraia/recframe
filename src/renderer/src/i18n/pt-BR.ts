@@ -5,14 +5,12 @@
  * Interpolation: `{name}`. Plurals: keys ending in `_one` / `_other` used through `tn()`.
  */
 export const ptBR = {
-
-  // Navigation
-
   // Common
   'common.cancel': 'Cancelar',
   'common.close': 'Fechar',
   'common.loading': 'Carregando…',
-
+  'common.revealFinder': 'Mostrar no Finder',
+  'common.revealFolder': 'Mostrar na pasta',
   'count.items_one': '{count} item',
   'count.items_other': '{count} itens',
 
@@ -20,31 +18,96 @@ export const ptBR = {
   'date.today': 'Hoje',
   'date.yesterday': 'Ontem',
 
-  // Theme / settings
+  // App shell
+  'app.tab.browser': 'Navegador',
+  'app.tab.library': 'Gravações',
+  'app.status.preparing': 'Preparando',
+  'app.status.saving': 'Salvando',
+  'app.status.recording': 'Gravando',
+  'app.takeSaved': 'Gravação salva ({width}×{height}).',
+  'app.edit': 'Editar',
+  'app.language': 'Idioma',
+  'app.languageAuto': 'Automático',
 
-  // Servers
+  // Browser
+  'browser.back': 'Voltar',
+  'browser.forward': 'Avançar',
+  'browser.stop': 'Parar',
+  'browser.reload': 'Recarregar',
+  'browser.address': 'Endereço',
+  'browser.addressPlaceholder': 'Digite um endereço — ex.: localhost:5173',
+  'browser.devtools': 'Ferramentas do desenvolvedor da página',
+  'browser.frameInfo': '{preset} · {width}×{height} @{dpr}× · vídeo {outWidth}×{outHeight}',
+  'browser.pageHidden': 'Página oculta',
 
+  // Record panel
+  'record.device': 'Dispositivo',
+  'record.section': 'Gravação',
+  'record.fps': 'Quadros por segundo',
+  'record.countdown': 'Contagem regressiva',
+  'record.countdownOff': 'Não',
+  'record.touchInput': 'Converter o mouse em toque',
+  'record.touchInputHint': 'Só para sites que não respondem ao mouse. O Chromium desenha uma bolinha de toque que aparece no vídeo.',
+  'record.audio': 'Gravar o som da página',
+  'record.shortcutHint': '{shortcut} inicia e para a gravação',
+  'record.video': 'Vídeo',
+  'record.limited': 'A página aparece a {percent}% na tela. Aumente a janela (ou use tela cheia) para gravar em {width}×{height}.',
+  'record.capped': 'A captura do Chromium renderiza até 2× o tamanho CSS ({dpr}× vira 2×).',
+  'record.start': 'Gravar',
+  'record.saving': 'Salvando…',
+  'record.startsIn': 'Começa em {count}… (cancelar)',
+  'record.stop': 'Parar · {time}',
+  'record.custom': 'Personalizado',
+  'record.customShow': 'abrir',
+  'record.customHide': 'ocultar',
+  'record.width': 'Largura',
+  'record.height': 'Altura',
+  'record.density': 'Densidade',
+  'record.mobileMode': 'Modo celular (toque e user agent móvel)',
+  'record.customVideo': 'Vídeo: até {width}×{height}',
+  'record.customCapped': '(a captura do Chromium vai até 2× o tamanho CSS)',
+  'record.apply': 'Aplicar',
+  'record.failed': 'A gravação falhou: {error}',
+  'record.cannotStart': 'Não foi possível gravar: {error}',
+  'record.cannotSave': 'Não foi possível salvar a gravação: {error}',
+  'record.noH264': 'Este sistema não grava H.264 em MP4.',
+  'record.noVideo': 'A captura não trouxe vídeo.',
+  'record.recorderFailed': 'O gravador de vídeo falhou.',
+  'record.remuxFailed': 'não foi possível regravar o vídeo ({reason})',
+  'record.defaultName': 'Gravação',
 
-  // Errors
+  // Device presets (by id; "Full HD", "4K", "Android"… need no translation)
+  'preset.group.desktop': 'Desktop',
+  'preset.group.phone': 'Celular',
+  'preset.group.tablet': 'Tablet',
+  'preset.group.social': 'Redes sociais',
+  'preset.laptop-1080': 'Notebook (Full HD)',
+  'preset.laptop-1440': 'Notebook 1440p',
+  'preset.phone-6-1': 'Celular 6,1″',
+  'preset.phone-6-7': 'Celular 6,7″',
+  'preset.tablet': 'Tablet retrato',
+  'preset.tablet-land': 'Tablet paisagem',
+  'preset.square': 'Quadrado 1:1',
+  'preset.portrait-4-5': 'Retrato 4:5',
+  'preset.story': 'Vertical 9:16 (desktop)',
+  'preset.custom': 'Personalizado',
 
-  // Onboarding
-
-  // Timeline / grids
-
-  // Albums / folders
-
-  // Favorites
-
-  // Search
-
-  // Similar photos
-
-
-  // People
-
-  // Faces (info panel)
-
-  // Viewer
+  // Recordings library
+  'library.empty': 'Nenhuma gravação ainda',
+  'library.emptyHint': 'Abra uma página no navegador, escolha o dispositivo e clique em Gravar.',
+  'library.goToBrowser': 'Ir para o navegador',
+  'library.hint': 'Clique para editar · {mod}-clique para juntar várias',
+  'library.selected_one': '{count} selecionada — abre no editor',
+  'library.selected_other': '{count} selecionadas — abrem no editor nesta ordem',
+  'library.clearSelection': 'Limpar seleção',
+  'library.edit': 'Editar',
+  'library.editTogether': 'Editar juntas',
+  'library.openInEditor': 'Abrir no editor',
+  'library.rename': 'Renomear',
+  'library.trash': 'Mover para a lixeira',
+  'library.trashTitle': 'Mover a gravação para a lixeira?',
+  'library.trashBody': '“{name}” vai para a lixeira do sistema (dá para recuperar de lá).',
+  'library.removeFailed': 'Não foi possível remover: {error}',
 
   // Video player
   'video.play': 'Reproduzir',
@@ -52,14 +115,7 @@ export const ptBR = {
   'video.mute': 'Silenciar',
   'video.unmute': 'Ativar som',
 
-  // Info panel
-
-  // Selection
-
-
-  // Copy / move
-
-  // Photo editor
+  // Picture editing controls (shared with the video editor's framing tool)
   'editor.cancel': 'Cancelar edição',
   'editor.undo': 'Desfazer',
   'editor.redo': 'Refazer',
@@ -101,7 +157,6 @@ export const ptBR = {
   'editor.filter.sepia': 'Sépia',
   'editor.discard': 'Descartar',
 
-
   // Video editor
   'videoEditor.title': 'Editar vídeo',
   'videoEditor.loadError': 'Não foi possível abrir o vídeo para edição.',
@@ -142,10 +197,10 @@ export const ptBR = {
   'videoEditor.zoomOut': 'Afastar linha do tempo',
   'videoEditor.trimStart': 'Arrastar início do trecho',
   'videoEditor.trimEnd': 'Arrastar fim do trecho',
-  'videoEditor.rangeStart': 'Início do GIF',
-  'videoEditor.rangeEnd': 'Fim do GIF',
+  'videoEditor.rangeStart': 'Início do intervalo',
+  'videoEditor.rangeEnd': 'Fim do intervalo',
   'videoEditor.seconds': '{value} s',
-  'videoEditor.previewUnavailable': 'Este navegador não consegue reproduzir este vídeo, mas a edição e a exportação funcionam normalmente (o servidor converte).',
+  'videoEditor.previewUnavailable': 'A prévia não consegue reproduzir este vídeo.',
   'videoEditor.split': 'Dividir',
   'videoEditor.splitTooClose': 'Mova a linha branca para longe das bordas do trecho para dividir.',
   'videoEditor.deleteClip': 'Excluir trecho',
@@ -159,6 +214,8 @@ export const ptBR = {
   'videoEditor.linked': 'Vídeo e áudio vinculados: editados juntos',
   'videoEditor.layerN': 'Camada {n}',
   'videoEditor.audioTrackN': 'Áudio {n}',
+  'videoEditor.videoLayer': 'Camada de vídeo',
+  'videoEditor.audioTrack': 'Trilha de áudio',
   'videoEditor.clipInfo': '{track} · começa em {at} · {length}',
   'videoEditor.volume': 'Volume do trecho',
   'videoEditor.showLayer': 'Mostrar camada',
@@ -179,8 +236,67 @@ export const ptBR = {
   'videoEditor.tooManyClips': 'Limite de {max} trechos atingido.',
   'videoEditor.discardTitle': 'Descartar edições?',
   'videoEditor.discardBody': 'As alterações feitas neste vídeo serão perdidas.',
+  'videoEditor.dropToAdd': 'Solte para adicionar vídeos, áudios ou imagens',
 
-  // Video export
+  // Cursor tool
+  'cursor.show': 'Mostrar o cursor',
+  'cursor.showHint': 'Seta no desktop, marca do dedo no celular',
+  'cursor.clicks': 'Efeito de clique',
+  'cursor.clicksHint': 'Onda no ponto clicado ou tocado',
+  'cursor.size': 'Tamanho',
+  'cursor.sizeLabel': 'Tamanho do cursor',
+  'cursor.smoothing': 'Suavizar o movimento',
+  'cursor.off': 'Desligado',
+  'cursor.color': 'Cor do clique',
+  'cursor.colorN': 'Cor {color}',
+  'cursor.reset': 'Restaurar o padrão',
 
-  // Video jobs (background)
+  // Adding media
+  'media.importFiles': 'Importar arquivos…',
+  'media.add': 'Adicionar',
+  'media.addN': 'Adicionar ({n})',
+  'media.tabTakes': 'Gravações',
+  'media.tabImports': 'Importados',
+  'media.noTakes': 'Nenhuma gravação ainda.',
+  'media.noImports': 'Arraste vídeos, áudios ou imagens para cá, ou use “Importar arquivos…”.',
+  'media.dropToImport': 'Solte para importar',
+  'media.forget': 'Tirar da lista (o arquivo continua no lugar)',
+  'media.image': 'imagem',
+  'media.missing': '“{name}” não está mais em {path}.',
+  'media.unsupported': 'Formato não suportado: {files}',
+  'media.addFailed': 'Não foi possível adicionar: {error}',
+  'media.badImage': 'Não foi possível ler a imagem “{name}”.',
+  'media.badVideoCodec': '“{name}” usa um codec de vídeo ({codec}) que o app não consegue ler.',
+  'media.badAudioCodec': '“{name}” usa um codec de áudio ({codec}) que o app não consegue ler.',
+  'media.unknownCodec': 'desconhecido',
+  'media.noVideoTrack': '“{name}” não tem vídeo.',
+  'media.noAudioTrack': '“{name}” não tem áudio.',
+  'media.noDuration': '“{name}” não tem duração.',
+  'media.unreadable': 'Não foi possível ler “{name}”: {error}',
+
+  // Export
+  'export.title': 'Exportar vídeo',
+  'export.saveAs': 'Salvar como…',
+  'export.format': 'Formato',
+  'export.resolution': 'Resolução',
+  'export.originalSize': 'Original ({width}×{height})',
+  'export.fps': 'Quadros por segundo',
+  'export.quality': 'Qualidade',
+  'export.quality.max': 'Máxima',
+  'export.quality.high': 'Alta',
+  'export.quality.medium': 'Média',
+  'export.quality.small': 'Arquivo pequeno',
+  'export.summary': '{size} · {duration} · a exportação continua mesmo fechando o editor.',
+  'export.stageAudio': 'som…',
+  'export.stageFinishing': 'finalizando…',
+  'export.canceled': 'cancelada',
+  'export.dismiss': 'Dispensar',
+  'export.done': '“{name}” exportado.',
+  'export.show': 'Mostrar',
+  'export.failed': 'A exportação de “{name}” falhou: {error}',
+  'export.fileMp4': 'Vídeo MP4',
+  'export.fileWebm': 'Vídeo WebM',
+  'export.emptyTimeline': 'A linha do tempo está vazia.',
+  'export.noVideo': 'A gravação não tem vídeo.',
+  'export.missingSource': 'vídeo de origem ausente',
 } as const

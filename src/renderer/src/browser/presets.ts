@@ -1,4 +1,6 @@
 import type { Preset } from '@shared/types'
+import { formatNumber } from '@/lib/format'
+import { hasMessage, t, type MessageKey } from '@/i18n'
 
 /**
  * Viewports offered for recording. `width`×`height` is what the page lays out in (CSS pixels) and
@@ -6,45 +8,52 @@ import type { Preset } from '@shared/types'
  * capture renders at most 2× the CSS size (`outputSize`).
  */
 export interface PresetGroup {
-  label: string
+  /** Translated with `t()`. */
+  label: MessageKey
   presets: Preset[]
 }
 
 export const PRESET_GROUPS: PresetGroup[] = [
   {
-    label: 'Desktop',
+    label: 'preset.group.desktop',
     presets: [
       { id: 'hd-1080', label: 'Full HD', width: 1920, height: 1080, dpr: 1, mobile: false },
-      { id: 'laptop-1080', label: 'Notebook (Full HD)', width: 1280, height: 720, dpr: 1.5, mobile: false },
-      { id: 'laptop-1440', label: 'Notebook 1440p', width: 1440, height: 810, dpr: 2, mobile: false },
+      { id: 'laptop-1080', label: 'Laptop (Full HD)', width: 1280, height: 720, dpr: 1.5, mobile: false },
+      { id: 'laptop-1440', label: 'Laptop 1440p', width: 1440, height: 810, dpr: 2, mobile: false },
       { id: 'uhd-4k', label: '4K', width: 1920, height: 1080, dpr: 2, mobile: false },
       { id: 'mac-16-10', label: 'MacBook 16:10', width: 1512, height: 945, dpr: 2, mobile: false },
     ],
   },
   {
-    label: 'Celular',
+    label: 'preset.group.phone',
     presets: [
-      { id: 'phone-6-1', label: 'Celular 6,1″', width: 390, height: 844, dpr: 3, mobile: true },
-      { id: 'phone-6-7', label: 'Celular 6,7″', width: 430, height: 932, dpr: 3, mobile: true },
+      { id: 'phone-6-1', label: 'Phone 6.1″', width: 390, height: 844, dpr: 3, mobile: true },
+      { id: 'phone-6-7', label: 'Phone 6.7″', width: 430, height: 932, dpr: 3, mobile: true },
       { id: 'android', label: 'Android', width: 412, height: 915, dpr: 2.625, mobile: true },
     ],
   },
   {
-    label: 'Tablet',
+    label: 'preset.group.tablet',
     presets: [
-      { id: 'tablet', label: 'Tablet retrato', width: 820, height: 1180, dpr: 2, mobile: true },
-      { id: 'tablet-land', label: 'Tablet paisagem', width: 1180, height: 820, dpr: 2, mobile: true },
+      { id: 'tablet', label: 'Tablet portrait', width: 820, height: 1180, dpr: 2, mobile: true },
+      { id: 'tablet-land', label: 'Tablet landscape', width: 1180, height: 820, dpr: 2, mobile: true },
     ],
   },
   {
-    label: 'Redes sociais',
+    label: 'preset.group.social',
     presets: [
-      { id: 'square', label: 'Quadrado 1:1', width: 1080, height: 1080, dpr: 1, mobile: false },
-      { id: 'portrait-4-5', label: 'Retrato 4:5', width: 1080, height: 1350, dpr: 1, mobile: false },
+      { id: 'square', label: 'Square 1:1', width: 1080, height: 1080, dpr: 1, mobile: false },
+      { id: 'portrait-4-5', label: 'Portrait 4:5', width: 1080, height: 1350, dpr: 1, mobile: false },
       { id: 'story', label: 'Vertical 9:16 (desktop)', width: 1080, height: 1920, dpr: 1, mobile: false },
     ],
   },
 ]
+
+/** A preset's name in the current language (the stored `label` is the fallback, e.g. for old takes). */
+export function presetLabel(p: Preset): string {
+  const key = `preset.${p.id}`
+  return hasMessage(key) ? t(key) : p.label
+}
 
 export const DEFAULT_PRESET = PRESET_GROUPS[0]!.presets[0]!
 
@@ -76,23 +85,23 @@ export function outputSize(p: Preset, viewScale = 1): { width: number; height: n
   }
 }
 
-const RATIOS: [string, number][] = [
-  ['16:9', 16 / 9],
-  ['16:10', 16 / 10],
-  ['3:2', 3 / 2],
-  ['4:3', 4 / 3],
-  ['1:1', 1],
-  ['4:5', 4 / 5],
-  ['3:4', 3 / 4],
-  ['2:3', 2 / 3],
-  ['9:16', 9 / 16],
-  ['9:19,5', 9 / 19.5],
-  ['9:20', 9 / 20],
+const RATIOS: [number, number][] = [
+  [16, 9],
+  [16, 10],
+  [3, 2],
+  [4, 3],
+  [1, 1],
+  [4, 5],
+  [3, 4],
+  [2, 3],
+  [9, 16],
+  [9, 19.5],
+  [9, 20],
 ]
 
-/** `16:9`, `9:19,5`… (the nearest common ratio within 2 %), else the ratio as a number. */
+/** `16:9`, `9:19.5`… (the nearest common ratio within 2 %), else the ratio as a number. */
 export function aspectLabel(w: number, h: number): string {
   const r = w / h
-  const near = RATIOS.find(([, v]) => Math.abs(v - r) / v < 0.02)
-  return near ? near[0] : r.toFixed(2).replace('.', ',')
+  const near = RATIOS.find(([a, b]) => Math.abs(a / b - r) / (a / b) < 0.02)
+  return near ? `${formatNumber(near[0], 1)}:${formatNumber(near[1], 1)}` : formatNumber(r, 2)
 }

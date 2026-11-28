@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain, Menu, protocol, screen, session, shell, type MenuItemConstructorOptions } from 'electron'
 import type { AppCommand, InputEvent, MediaMeta, Preset, Rect, TakeMeta } from '../shared/types'
 import { cursorAssets, warmCursors } from './cursors'
+import { forcedLocale, getMainLocale, isUiLocale, setMainLocale, tm } from './i18n'
 import { addImports, forgetImport, listImports, pickImports, setImportMeta } from './imports'
 import { PageView } from './page'
 import {
@@ -72,6 +73,7 @@ function createWindow() {
       sandbox: true,
       contextIsolation: true,
       backgroundThrottling: false,
+      additionalArguments: forcedLocale ? [`--recframe-locale=${forcedLocale}`] : [],
     },
   })
   win.once('ready-to-show', () => win?.show())
@@ -126,18 +128,18 @@ function buildMenu() {
     { role: 'fileMenu' },
     { role: 'editMenu' },
     {
-      label: 'Gravação',
+      label: tm('menu.recording'),
       submenu: [
-        { label: 'Iniciar / parar gravação', accelerator: 'CmdOrCtrl+Shift+R', click: () => command('toggle-recording') },
-        { label: 'Ir para o endereço', accelerator: 'CmdOrCtrl+L', click: () => command('focus-url') },
+        { label: tm('menu.toggleRecording'), accelerator: 'CmdOrCtrl+Shift+R', click: () => command('toggle-recording') },
+        { label: tm('menu.focusUrl'), accelerator: 'CmdOrCtrl+L', click: () => command('focus-url') },
         { type: 'separator' },
-        { label: 'Recarregar página', accelerator: 'CmdOrCtrl+R', click: () => page?.wc.reload() },
-        { label: 'Ferramentas do desenvolvedor da página', accelerator: 'CmdOrCtrl+Alt+I', click: () => page?.wc.openDevTools({ mode: 'detach' }) },
+        { label: tm('menu.reload'), accelerator: 'CmdOrCtrl+R', click: () => page?.wc.reload() },
+        { label: tm('menu.pageDevtools'), accelerator: 'CmdOrCtrl+Alt+I', click: () => page?.wc.openDevTools({ mode: 'detach' }) },
       ],
     },
     {
-      label: 'Visualizar',
-      submenu: [{ role: 'toggleDevTools', label: 'Ferramentas do desenvolvedor do app' }, { type: 'separator' }, { role: 'togglefullscreen' }],
+      label: tm('menu.view'),
+      submenu: [{ role: 'toggleDevTools', label: tm('menu.appDevtools') }, { type: 'separator' }, { role: 'togglefullscreen' }],
     },
     { role: 'windowMenu' },
   ]
@@ -145,6 +147,12 @@ function buildMenu() {
 }
 
 function registerIpc() {
+  // The UI's language (picked by the user or the system's): menus follow it.
+  ipcMain.on('app:locale', (_e, locale: unknown) => {
+    if (!isUiLocale(locale) || locale === getMainLocale()) return
+    setMainLocale(locale)
+    buildMenu()
+  })
   ipcMain.handle('browser:navigate', (_e, url: string) => page?.navigate(url))
   ipcMain.on('browser:back', () => page?.wc.navigationHistory.goBack())
   ipcMain.on('browser:forward', () => page?.wc.navigationHistory.goForward())

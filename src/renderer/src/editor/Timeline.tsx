@@ -395,7 +395,7 @@ function TrackHeader({ track, removable, onMuted, onRemove }: { track: Track; re
       data-track-header
       className="sticky left-0 z-20 flex h-full w-max items-center gap-1 rounded-r-xl border-r border-white/10 bg-[#0b0b0d] pl-2 pr-2 shadow-[6px_0_10px_-4px_rgba(0,0,0,0.6)]"
     >
-      <span className="grid size-6 shrink-0 place-items-center text-white/45" title={video ? 'Camada de vídeo' : 'Trilha de áudio'}>
+      <span className="grid size-6 shrink-0 place-items-center text-white/45" title={t(video ? 'videoEditor.videoLayer' : 'videoEditor.audioTrack')}>
         {video ? <Film className="size-4" /> : <AudioLines className="size-4" />}
       </span>
       <button

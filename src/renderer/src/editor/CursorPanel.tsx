@@ -1,6 +1,7 @@
 import { RotateCcw } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Slider } from '@/components/inputs/Slider'
+import { t } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { CURSOR_COLORS, DEFAULT_CURSOR, type CursorStyle } from './cursor'
 import type { ToolContext } from './tools'
@@ -12,35 +13,35 @@ export function CursorPanel({ ctx }: { ctx: ToolContext }) {
   const set = (patch: Partial<CursorStyle>, tag?: string) => ctx.set((p) => ({ ...p, cursor: { ...p.cursor, ...patch } }), tag)
   return (
     <div className={cn('flex flex-col gap-4', wide ? 'pt-2' : 'px-4')}>
-      <Toggle label="Mostrar o cursor" hint="Seta no desktop, marca do dedo no celular" checked={c.show} onChange={(show) => set({ show })} />
-      <Toggle label="Efeito de clique" hint="Onda no ponto clicado ou tocado" checked={c.clicks} onChange={(clicks) => set({ clicks })} />
-      <Row label="Tamanho">
+      <Toggle label={t('cursor.show')} hint={t('cursor.showHint')} checked={c.show} onChange={(show) => set({ show })} />
+      <Toggle label={t('cursor.clicks')} hint={t('cursor.clicksHint')} checked={c.clicks} onChange={(clicks) => set({ clicks })} />
+      <Row label={t('cursor.size')}>
         <div onPointerUp={ctx.seal}>
-          <Slider tone="overlay" label="Tamanho do cursor" value={c.size} min={0.75} max={3} step={0.05} onChange={(size) => set({ size }, 'cursor:size')} valueText={(v) => `${v.toFixed(2)}×`} bubble />
+          <Slider tone="overlay" label={t('cursor.sizeLabel')} value={c.size} min={0.75} max={3} step={0.05} onChange={(size) => set({ size }, 'cursor:size')} valueText={(v) => `${v.toFixed(2)}×`} bubble />
         </div>
       </Row>
-      <Row label="Suavizar o movimento">
+      <Row label={t('cursor.smoothing')}>
         <div onPointerUp={ctx.seal}>
           <Slider
             tone="overlay"
-            label="Suavizar o movimento"
+            label={t('cursor.smoothing')}
             value={c.smoothing}
             min={0}
             max={1}
             step={0.05}
             onChange={(smoothing) => set({ smoothing }, 'cursor:smoothing')}
-            valueText={(v) => (v < 0.01 ? 'Desligado' : `${Math.round(v * 100)}%`)}
+            valueText={(v) => (v < 0.01 ? t('cursor.off') : `${Math.round(v * 100)}%`)}
             bubble
           />
         </div>
       </Row>
-      <Row label="Cor do clique">
+      <Row label={t('cursor.color')}>
         <div className="flex gap-2">
           {CURSOR_COLORS.map((color) => (
             <button
               key={color}
               type="button"
-              aria-label={`Cor ${color}`}
+              aria-label={t('cursor.colorN', { color })}
               aria-pressed={c.color === color}
               onClick={() => set({ color })}
               className={cn('size-7 rounded-full ring-offset-2 ring-offset-black transition', c.color === color ? 'ring-2 ring-white' : 'hover:scale-110')}
@@ -51,7 +52,7 @@ export function CursorPanel({ ctx }: { ctx: ToolContext }) {
       </Row>
       <button type="button" onClick={() => set(DEFAULT_CURSOR)} className="flex items-center gap-2 self-start rounded-lg px-2 py-1.5 text-xs text-white/60 hover:bg-white/10 hover:text-white">
         <RotateCcw className="size-3.5" />
-        Restaurar o padrão
+        {t('cursor.reset')}
       </button>
     </div>
   )

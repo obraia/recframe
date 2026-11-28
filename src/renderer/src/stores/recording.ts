@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { Take } from '@shared/types'
 import { Recording, type RecordOptions } from '@/recording/recorder'
+import { t } from '@/i18n'
 import { toast } from './toast'
 
 type Status = 'idle' | 'countdown' | 'recording' | 'saving'
@@ -59,13 +60,13 @@ export const useRecording = create<RecordingState>()((set, get) => ({
       const rec = current
       rec.error.catch((e: unknown) => {
         if (current !== rec) return
-        toast.error(`A gravação falhou: ${message(e)}`)
+        toast.error(t('record.failed', { error: message(e) }))
         void get().cancel()
       })
     } catch (e) {
       current = null
       set({ status: 'idle' })
-      toast.error(`Não foi possível gravar: ${message(e)}`)
+      toast.error(t('record.cannotStart', { error: message(e) }))
     }
   },
 
@@ -85,7 +86,7 @@ export const useRecording = create<RecordingState>()((set, get) => ({
       return take
     } catch (e) {
       set({ status: 'idle' })
-      toast.error(`Não foi possível salvar a gravação: ${message(e)}`)
+      toast.error(t('record.cannotSave', { error: message(e) }))
       return null
     }
   },

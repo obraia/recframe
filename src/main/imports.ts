@@ -3,6 +3,7 @@ import fs from 'node:fs/promises'
 import { basename, extname, join } from 'node:path'
 import { app, dialog, type BrowserWindow } from 'electron'
 import type { ImportedMedia, MediaKind, MediaMeta } from '../shared/types'
+import { tm } from './i18n'
 
 /**
  * Videos, sounds and pictures from elsewhere on the computer, for the editor. They are not copied:
@@ -99,13 +100,13 @@ export async function addImports(paths: string[]): Promise<{ added: ImportedMedi
 export async function pickImports(win: BrowserWindow | null): Promise<{ added: ImportedMedia[]; skipped: string[] }> {
   const all = Object.values(EXTENSIONS).flat()
   const opts = {
-    title: 'Importar mídia',
+    title: tm('import.title'),
     properties: ['openFile', 'multiSelections'] as ('openFile' | 'multiSelections')[],
     filters: [
-      { name: 'Vídeos, áudios e imagens', extensions: all },
-      { name: 'Vídeos', extensions: EXTENSIONS.video },
-      { name: 'Áudios', extensions: EXTENSIONS.audio },
-      { name: 'Imagens', extensions: EXTENSIONS.image },
+      { name: tm('import.all'), extensions: all },
+      { name: tm('import.videos'), extensions: EXTENSIONS.video },
+      { name: tm('import.audio'), extensions: EXTENSIONS.audio },
+      { name: tm('import.images'), extensions: EXTENSIONS.image },
     ],
   }
   const r = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts)

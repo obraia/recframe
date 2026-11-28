@@ -1,5 +1,6 @@
 import { ALL_FORMATS, Input, UrlSource } from 'mediabunny'
 import type { ImportedMedia, MediaMeta } from '@shared/types'
+import { t } from '@/i18n'
 import { sourceOf, type Source } from './model'
 import { mediaOfImport } from './types'
 
@@ -14,7 +15,7 @@ export class ImportError extends Error {}
 async function probe(m: ImportedMedia): Promise<MediaMeta> {
   if (m.kind === 'image') {
     const bmp = await createImageBitmap(await (await fetch(m.url)).blob()).catch(() => {
-      throw new ImportError(`Não foi possível ler a imagem “${m.name}”.`)
+      throw new ImportError(t('media.badImage', { name: m.name }))
     })
     const meta = { duration: 0, width: bmp.width, height: bmp.height, hasVideo: true, hasAudio: false }
     bmp.close()
@@ -26,10 +27,10 @@ async function probe(m: ImportedMedia): Promise<MediaMeta> {
     const canVideo = video ? await video.canDecode() : false
     const canAudio = audio ? await audio.canDecode() : false
     if (m.kind === 'video' && !canVideo) {
-      throw new ImportError(video ? `“${m.name}” usa um codec de vídeo (${video.codec ?? 'desconhecido'}) que o app não consegue ler.` : `“${m.name}” não tem vídeo.`)
+      throw new ImportError(video ? t('media.badVideoCodec', { name: m.name, codec: video.codec ?? t('media.unknownCodec') }) : t('media.noVideoTrack', { name: m.name }))
     }
     if (m.kind === 'audio' && !canAudio) {
-      throw new ImportError(audio ? `“${m.name}” usa um codec de áudio (${audio.codec ?? 'desconhecido'}) que o app não consegue ler.` : `“${m.name}” não tem áudio.`)
+      throw new ImportError(audio ? t('media.badAudioCodec', { name: m.name, codec: audio.codec ?? t('media.unknownCodec') }) : t('media.noAudioTrack', { name: m.name }))
     }
     return {
       duration: await input.computeDuration(),
@@ -40,7 +41,7 @@ async function probe(m: ImportedMedia): Promise<MediaMeta> {
     }
   } catch (e) {
     if (e instanceof ImportError) throw e
-    throw new ImportError(`Não foi possível ler “${m.name}”: ${e instanceof Error ? e.message : String(e)}`)
+    throw new ImportError(t('media.unreadable', { name: m.name, error: e instanceof Error ? e.message : String(e) }))
   } finally {
     input.dispose()
   }
@@ -48,12 +49,12 @@ async function probe(m: ImportedMedia): Promise<MediaMeta> {
 
 /** An imported file, ready for the timeline (probed once, then from the stored description). */
 export async function sourceOfImport(m: ImportedMedia): Promise<Source> {
-  if (m.missing) throw new ImportError(`“${m.name}” não está mais em ${m.path}.`)
+  if (m.missing) throw new ImportError(t('media.missing', { name: m.name, path: m.path }))
   let meta = m.meta
   if (!meta) {
     meta = await probe(m)
     await window.recorder.imports.setMeta(m.id, meta)
   }
-  if (meta.duration <= 0 && m.kind !== 'image') throw new ImportError(`“${m.name}” não tem duração.`)
+  if (meta.duration <= 0 && m.kind !== 'image') throw new ImportError(t('media.noDuration', { name: m.name }))
   return sourceOf(mediaOfImport(m, meta))
 }

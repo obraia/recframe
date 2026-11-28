@@ -19,6 +19,7 @@ import {
   type StreamTargetChunk,
   type VideoSample,
 } from 'mediabunny'
+import { t } from '@/i18n'
 import { cursorTrack, drawCursor } from './cursor'
 import {
   audioTracks,
@@ -127,7 +128,7 @@ export async function renderProject(
     let i = inputs.get(mediaId)
     if (!i) {
       const url = sources[mediaId]?.media.url
-      if (!url) throw new Error('vídeo de origem ausente')
+      if (!url) throw new Error(t('export.missingSource'))
       i = new Input({ source: new UrlSource(url), formats: ALL_FORMATS })
       inputs.set(mediaId, i)
     }
@@ -136,7 +137,7 @@ export async function renderProject(
   let output: Output | null = null
   try {
     const total = totalDuration(project)
-    if (total <= 0) throw new Error('A linha do tempo está vazia.')
+    if (total <= 0) throw new Error(t('export.emptyTimeline'))
     const size = exportSize(project, sources, settings)
     const fps = settings.fps
     const frames = Math.max(1, Math.round(total * fps))
@@ -153,7 +154,7 @@ export async function renderProject(
     })
     const canvas = new OffscreenCanvas(size.w, size.h)
     const ctx = canvas.getContext('2d', { alpha: false })
-    if (!ctx) throw new Error('canvas 2D indisponível')
+    if (!ctx) throw new Error('2D canvas unavailable')
     ctx.imageSmoothingQuality = 'high'
     const video = new CanvasSource(canvas, { codec: settings.format === 'webm' ? 'vp9' : 'avc', bitrate: QUALITIES[settings.quality], keyFrameInterval: 2 })
     output.addVideoTrack(video, { frameRate: fps })
@@ -201,7 +202,7 @@ export async function renderProject(
         let track = tracks.get(clip.mediaId)
         if (!track) {
           const vt = await input(clip.mediaId).getPrimaryVideoTrack()
-          if (!vt) throw new Error('A gravação não tem vídeo.')
+          if (!vt) throw new Error(t('export.noVideo'))
           tracks.set(clip.mediaId, (track = vt))
         }
         r = new VideoSampleSink(track).samplesAtTimestamps(times.get(clip.id) ?? [])

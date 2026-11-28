@@ -1,14 +1,17 @@
-import { Globe, Video } from 'lucide-react'
+import { Globe, Languages, Video } from 'lucide-react'
 import logo from '@/assets/logo.svg'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import type { Take } from '@shared/types'
 import { BrowserScreen, startRecording } from '@/browser/BrowserScreen'
+import { Select, type SelectOption } from '@/components/inputs/Select'
 import { Toaster } from '@/components/Toaster'
 import { Spinner } from '@/components/ui'
 import { cn } from '@/lib/cn'
+import { LOCALES, setLocale, systemLocale, t, type Locale } from '@/i18n'
 import { LibraryScreen, useTakes } from '@/library/LibraryScreen'
 import { useOverlays } from '@/stores/overlay'
 import { useRecording } from '@/stores/recording'
+import { useSettings } from '@/stores/settings'
 import { useToasts } from '@/stores/toast'
 
 const VideoEditor = lazy(() => import('@/editor/VideoEditor').then((m) => ({ default: m.VideoEditor })))
@@ -16,6 +19,13 @@ const VideoEditor = lazy(() => import('@/editor/VideoEditor').then((m) => ({ def
 type Screen = 'browser' | 'library'
 
 export function App() {
+  // The UI language: chosen in the header, or the system's. Set before anything below renders.
+  // (App re-renders on a change of setting, and everything below re-renders with it.)
+  const language = useSettings((s) => s.language)
+  const locale = language === 'auto' ? systemLocale : language
+  setLocale(locale)
+  useEffect(() => window.recorder.setLocale(locale), [locale])
+
   const [screen, setScreen] = useState<Screen>('browser')
   const [editing, setEditing] = useState<Take[] | null>(null)
   const overlays = useOverlays((s) => s.count)
@@ -41,10 +51,10 @@ export function App() {
   const lastTake = useRecording((s) => s.lastTake)
   useEffect(() => {
     if (!lastTake) return
-    useToasts.getState().show(`Gravação salva (${lastTake.width}×${lastTake.height}).`, {
+    useToasts.getState().show(t('app.takeSaved', { width: lastTake.width, height: lastTake.height }), {
       kind: 'success',
       durationMs: 8000,
-      action: { label: 'Editar', run: () => setEditing([lastTake]) },
+      action: { label: t('app.edit'), run: () => setEditing([lastTake]) },
     })
   }, [lastTake])
 
@@ -59,18 +69,20 @@ export function App() {
           RecFrame
         </span>
         <Tab active={screen === 'browser' && !editing} icon={Globe} onClick={() => (setEditing(null), setScreen('browser'))}>
-          Navegador
+          {t('app.tab.browser')}
         </Tab>
         <Tab active={screen === 'library' && !editing} icon={Video} onClick={() => !recording && (setEditing(null), setScreen('library'))} disabled={recording}>
-          Gravações{takes?.length ? ` (${takes.length})` : ''}
+          {t('app.tab.library')}
+          {takes?.length ? ` (${takes.length})` : ''}
         </Tab>
         <span className="flex-1" />
         {recording && (
           <span className="flex items-center gap-1.5 text-xs font-medium text-red-400">
             <span className="size-2 rounded-full bg-red-500 [animation:rec-blink_1s_steps(2)_infinite]" />
-            {status === 'countdown' ? 'Preparando' : status === 'saving' ? 'Salvando' : 'Gravando'}
+            {t(status === 'countdown' ? 'app.status.preparing' : status === 'saving' ? 'app.status.saving' : 'app.status.recording')}
           </span>
         )}
+        <LanguagePicker disabled={recording} />
       </header>
 
       <main className="relative flex min-h-0 flex-1">
@@ -94,6 +106,26 @@ export function App() {
       )}
       <Toaster />
     </div>
+  )
+}
+
+function LanguagePicker({ disabled }: { disabled: boolean }) {
+  const language = useSettings((s) => s.language)
+  const options: SelectOption<Locale | 'auto'>[] = [
+    { value: 'auto', label: t('app.languageAuto'), hint: LOCALES.find((l) => l.id === systemLocale)?.name },
+    ...LOCALES.map((l) => ({ value: l.id, label: l.name })),
+  ]
+  return (
+    <Select
+      className="ml-2"
+      align="end"
+      icon={Languages}
+      label={t('app.language')}
+      value={language}
+      options={options}
+      disabled={disabled}
+      onChange={(v) => useSettings.getState().set({ language: v })}
+    />
   )
 }
 

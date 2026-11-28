@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, type DragEvent } from 'react'
 import type { ImportedMedia, Take } from '@shared/types'
 import { Dialog } from '@/components/Dialog'
 import { Button, Spinner } from '@/components/ui'
+import { revealLabel, t } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { formatBytes } from '@/lib/format'
 import { useTakes } from '@/library/LibraryScreen'
@@ -28,7 +29,7 @@ export function useImports(): { imports: ImportedMedia[] | null; reload: () => P
 
 /** Shows what was left out of an import (unsupported or not a file). */
 export function reportSkipped(skipped: string[]) {
-  if (skipped.length) toast.error(`Formato não suportado: ${skipped.slice(0, 3).join(', ')}${skipped.length > 3 ? '…' : ''}`)
+  if (skipped.length) toast.error(t('media.unsupported', { files: `${skipped.slice(0, 3).join(', ')}${skipped.length > 3 ? '…' : ''}` }))
 }
 
 /**
@@ -77,17 +78,17 @@ export function MediaPicker({ open, initialTab = 'takes', onClose, onPick }: { o
       open={open}
       wide
       onClose={onClose}
-      title="Adicionar mídia"
+      title={t('videoEditor.add')}
       footer={
         <>
           <Button variant="ghost" icon={Upload} loading={busy} onClick={() => void pickFiles()} className="mr-auto">
-            Importar arquivos…
+            {t('media.importFiles')}
           </Button>
           <Button variant="ghost" onClick={onClose}>
-            Cancelar
+            {t('common.cancel')}
           </Button>
           <Button variant="primary" disabled={!picked.length} onClick={() => onPick(picked)}>
-            Adicionar{picked.length ? ` (${picked.length})` : ''}
+            {picked.length ? t('media.addN', { n: picked.length }) : t('media.add')}
           </Button>
         </>
       }
@@ -106,8 +107,8 @@ export function MediaPicker({ open, initialTab = 'takes', onClose, onPick }: { o
         <div role="tablist" className="mb-3 flex gap-1 rounded-lg bg-bg p-1">
           {(
             [
-              ['takes', 'Gravações', takes?.length],
-              ['imports', 'Importados', imports?.length],
+              ['takes', t('media.tabTakes'), takes?.length],
+              ['imports', t('media.tabImports'), imports?.length],
             ] as const
           ).map(([id, label, n]) => (
             <button
@@ -128,7 +129,7 @@ export function MediaPicker({ open, initialTab = 'takes', onClose, onPick }: { o
           !takes ? (
             <Loading />
           ) : !takes.length ? (
-            <Empty icon={Video} text="Nenhuma gravação ainda." />
+            <Empty icon={Video} text={t('media.noTakes')} />
           ) : (
             <Grid>
               {takes.map((take) => {
@@ -144,7 +145,7 @@ export function MediaPicker({ open, initialTab = 'takes', onClose, onPick }: { o
         ) : !imports ? (
           <Loading />
         ) : !imports.length ? (
-          <Empty icon={Upload} text="Arraste vídeos, áudios ou imagens para cá, ou use “Importar arquivos…”." />
+          <Empty icon={Upload} text={t('media.noImports')} />
         ) : (
           <Grid>
             {imports.map((item) => {
@@ -155,7 +156,7 @@ export function MediaPicker({ open, initialTab = 'takes', onClose, onPick }: { o
                   item={item}
                   order={orderOf(p)}
                   many={picked.length > 1}
-                  onClick={() => (item.missing ? toast.error(`“${item.name}” não está mais em ${item.path}.`) : toggle(p))}
+                  onClick={() => (item.missing ? toast.error(t('media.missing', { name: item.name, path: item.path })) : toggle(p))}
                   onForget={() =>
                     void window.recorder.imports.forget(item.id).then(() => {
                       setPicked((cur) => cur.filter((x) => !(x.type === 'import' && x.item.id === item.id)))
@@ -169,7 +170,7 @@ export function MediaPicker({ open, initialTab = 'takes', onClose, onPick }: { o
         )}
         {dragging && (
           <div className="pointer-events-none absolute inset-0 grid place-items-center rounded-xl bg-black/60 text-sm font-medium">
-            Solte para importar
+            {t('media.dropToImport')}
           </div>
         )}
       </div>
@@ -180,7 +181,7 @@ export function MediaPicker({ open, initialTab = 'takes', onClose, onPick }: { o
 function ImportCard({ item, order, many, onClick, onForget }: { item: ImportedMedia; order: number; many: boolean; onClick: () => void; onForget: () => void }) {
   const Icon = item.kind === 'audio' ? Music : item.kind === 'image' ? ImageIcon : Film
   const meta = item.meta
-  const badge = item.kind === 'image' ? 'imagem' : meta ? formatTime(meta.duration, 0) : undefined
+  const badge = item.kind === 'image' ? t('media.image') : meta ? formatTime(meta.duration, 0) : undefined
   const subtitle = [meta && meta.width ? `${meta.width}×${meta.height}` : null, formatBytes(item.size)].filter(Boolean).join(' · ')
   return (
     <Card order={order} many={many} onClick={onClick} title={item.name} subtitle={subtitle} badge={badge} dim={item.missing}>
@@ -194,8 +195,8 @@ function ImportCard({ item, order, many, onClick, onForget }: { item: ImportedMe
         <Icon className="m-auto size-7 text-muted" />
       )}
       <span className="absolute right-1 top-1 flex gap-1 opacity-0 transition group-hover:opacity-100">
-        <IconChip label="Mostrar no Finder" onClick={() => window.recorder.imports.reveal(item.path)} icon={FolderOpen} />
-        <IconChip label="Tirar da lista (o arquivo continua no lugar)" onClick={onForget} icon={X} />
+        <IconChip label={revealLabel()} onClick={() => window.recorder.imports.reveal(item.path)} icon={FolderOpen} />
+        <IconChip label={t('media.forget')} onClick={onForget} icon={X} />
       </span>
     </Card>
   )

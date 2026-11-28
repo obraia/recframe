@@ -7,8 +7,12 @@ function listen<T>(channel: string, cb: (value: T) => void): () => void {
   return () => ipcRenderer.off(channel, fn)
 }
 
+const forced = process.argv.find((a) => a.startsWith('--recframe-locale='))?.split('=')[1]
+
 const api: RecorderApi = {
   platform: process.platform,
+  forcedLocale: forced === 'en' || forced === 'es' || forced === 'pt-BR' ? forced : null,
+  setLocale: (locale) => ipcRenderer.send('app:locale', locale),
   browser: {
     navigate: (url) => ipcRenderer.invoke('browser:navigate', url),
     back: () => ipcRenderer.send('browser:back'),

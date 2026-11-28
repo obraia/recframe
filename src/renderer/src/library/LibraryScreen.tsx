@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import type { Take } from '@shared/types'
 import { ConfirmDialog } from '@/components/Dialog'
 import { Button } from '@/components/ui'
+import { revealLabel, t, tn } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { formatBytes } from '@/lib/format'
 import { useRecording } from '@/stores/recording'
@@ -42,10 +43,10 @@ export function LibraryScreen({ onEdit, onRecord }: Props) {
       <div className="grid flex-1 place-items-center p-8 text-center">
         <div className="max-w-sm">
           <Video className="mx-auto mb-3 size-10 text-muted" />
-          <p className="font-medium">Nenhuma gravação ainda</p>
-          <p className="mt-1 text-sm text-muted">Abra uma página no navegador, escolha o dispositivo e clique em Gravar.</p>
+          <p className="font-medium">{t('library.empty')}</p>
+          <p className="mt-1 text-sm text-muted">{t('library.emptyHint')}</p>
           <Button className="mt-5" variant="primary" onClick={onRecord}>
-            Ir para o navegador
+            {t('library.goToBrowser')}
           </Button>
         </div>
       </div>
@@ -54,14 +55,14 @@ export function LibraryScreen({ onEdit, onRecord }: Props) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex h-12 shrink-0 items-center gap-2 border-b border-line bg-surface px-4">
-        <p className="flex-1 text-sm text-muted">{picked.length ? `${picked.length} selecionada(s) — abrem no editor nesta ordem` : 'Clique para editar · ⌘-clique para juntar várias'}</p>
+        <p className="flex-1 text-sm text-muted">{picked.length ? tn('library.selected', picked.length) : t('library.hint', { mod: window.recorder.platform === 'darwin' ? '⌘' : 'Ctrl' })}</p>
         {picked.length > 0 && (
           <>
             <Button size="sm" variant="ghost" onClick={() => setSelected([])}>
-              Limpar seleção
+              {t('library.clearSelection')}
             </Button>
             <Button size="sm" variant="primary" icon={Clapperboard} onClick={() => onEdit(picked)}>
-              Editar {picked.length > 1 ? 'juntas' : ''}
+              {t(picked.length > 1 ? 'library.editTogether' : 'library.edit')}
             </Button>
           </>
         )}
@@ -79,7 +80,7 @@ export function LibraryScreen({ onEdit, onRecord }: Props) {
                   type="button"
                   onClick={(e) => (e.metaKey || e.ctrlKey || e.shiftKey || selected.length ? toggle(take.id) : onEdit([take]))}
                   className="relative block aspect-video w-full overflow-hidden bg-black"
-                  title="Abrir no editor"
+                  title={t('library.openInEditor')}
                 >
                   {take.posterUrl ? <img src={take.posterUrl} alt="" className="size-full object-contain" draggable={false} /> : <Video className="m-auto size-8 text-muted" />}
                   <span className="absolute bottom-1.5 right-1.5 rounded bg-black/75 px-1.5 text-[11px] font-medium tabular-nums">{formatTime(take.duration, 0)}</span>
@@ -113,9 +114,9 @@ export function LibraryScreen({ onEdit, onRecord }: Props) {
                     {take.url}
                   </p>
                   <div className="mt-2 flex gap-1 opacity-70 transition group-hover:opacity-100">
-                    <SmallButton label="Renomear" icon={Pencil} onClick={() => setRenaming(take.id)} />
-                    <SmallButton label="Mostrar no Finder" icon={FolderOpen} onClick={() => window.recorder.takes.reveal(take.id)} />
-                    <SmallButton label="Mover para a lixeira" icon={Trash2} onClick={() => setRemoving(take)} />
+                    <SmallButton label={t('library.rename')} icon={Pencil} onClick={() => setRenaming(take.id)} />
+                    <SmallButton label={revealLabel()} icon={FolderOpen} onClick={() => window.recorder.takes.reveal(take.id)} />
+                    <SmallButton label={t('library.trash')} icon={Trash2} onClick={() => setRemoving(take)} />
                   </div>
                 </div>
               </article>
@@ -125,20 +126,20 @@ export function LibraryScreen({ onEdit, onRecord }: Props) {
       </div>
       <ConfirmDialog
         open={!!removing}
-        title="Mover a gravação para a lixeira?"
-        body={removing ? `“${removing.name}” vai para a lixeira do sistema (dá para recuperar de lá).` : ''}
-        confirmLabel="Mover para a lixeira"
+        title={t('library.trashTitle')}
+        body={removing ? t('library.trashBody', { name: removing.name }) : ''}
+        confirmLabel={t('library.trash')}
         danger
         onClose={() => setRemoving(null)}
         onConfirm={() => {
-          const t = removing
+          const take = removing
           setRemoving(null)
-          if (!t) return
-          setSelected((cur) => cur.filter((x) => x !== t.id))
+          if (!take) return
+          setSelected((cur) => cur.filter((x) => x !== take.id))
           void window.recorder.takes
-            .remove(t.id)
+            .remove(take.id)
             .then(reload)
-            .catch((e: unknown) => toast.error(`Não foi possível remover: ${e instanceof Error ? e.message : e}`))
+            .catch((e: unknown) => toast.error(t('library.removeFailed', { error: e instanceof Error ? e.message : String(e) })))
         }}
       />
     </div>

@@ -1,6 +1,7 @@
 import { ALL_FORMATS, CanvasSink, Conversion, Input, Mp4OutputFormat, Output, StreamTarget, UrlSource, type StreamTargetChunk } from 'mediabunny'
 import type { InputEvent, Preset, Take } from '@shared/types'
 import { captureDensity, MAX_CAPTURE_SCALE } from '@/browser/presets'
+import { getLocale, t } from '@/i18n'
 
 const api = () => window.recorder
 
@@ -73,7 +74,7 @@ export class Recording {
   ) {
     this.offInput = api().browser.onInput((e) => this.events.push(e))
     this.error = new Promise<never>((_, reject) => {
-      recorder.addEventListener('error', (e) => reject((e as ErrorEvent).error ?? new Error('MediaRecorder falhou')))
+      recorder.addEventListener('error', (e) => reject((e as ErrorEvent).error ?? new Error(t('record.recorderFailed'))))
     })
     this.error.catch(() => undefined)
     // Chunks are appended in order (a fragmented MP4 only grows).
@@ -98,7 +99,7 @@ export class Recording {
     const scale = Math.min(MAX_CAPTURE_SCALE, Math.ceil((density / k) * 4 - 0.01) / 4)
     const capture = { width: Math.round(preset.width * k * scale), height: Math.round(preset.height * k * scale) }
     const mime = mimeType(opts.audio)
-    if (!mime) throw new Error('Este sistema não grava H.264 em MP4.')
+    if (!mime) throw new Error(t('record.noH264'))
     api().browser.lock(true)
     const target = await api().takes.begin()
     let stream: MediaStream | null = null
@@ -112,7 +113,7 @@ export class Recording {
         audio: opts.audio,
       })
       const video = stream.getVideoTracks()[0]
-      if (!video) throw new Error('A captura não trouxe vídeo.')
+      if (!video) throw new Error(t('record.noVideo'))
       const settled = await settle(video, capture.width, 2000)
       console.info(`[recorder] capture ${settled} wide (asked ${capture.width}×${capture.height}), ${mime}`)
       // Bitrate for screen content: about 0.16 bit per pixel per frame (≈ 20 Mb/s at 1080p60).
@@ -127,7 +128,7 @@ export class Recording {
       const rec = new Recording(target.id, target.file, stream, recorder, opts)
       await new Promise<void>((resolve, reject) => {
         recorder.addEventListener('start', () => resolve(), { once: true })
-        recorder.addEventListener('error', (e) => reject((e as ErrorEvent).error ?? new Error('MediaRecorder falhou')), { once: true })
+        recorder.addEventListener('error', (e) => reject((e as ErrorEvent).error ?? new Error(t('record.recorderFailed'))), { once: true })
         // Frames are recorded from the call on; the `start` event comes later (encoder set-up).
         rec.startedAt = performance.timeOrigin + performance.now()
         recorder.start(1000)
@@ -209,7 +210,7 @@ async function remux(takeId: string) {
       target: new StreamTarget(new WritableStream<StreamTargetChunk>({ write: (c) => api().file.write(file, c.position, c.data) }), { chunked: true, chunkSize: 8 * 1024 * 1024 }),
     })
     const conversion = await Conversion.init({ input, output })
-    if (!conversion.isValid) throw new Error(`não foi possível regravar o vídeo (${conversion.discardedTracks.map((t) => t.reason).join(', ')})`)
+    if (!conversion.isValid) throw new Error(t('record.remuxFailed', { reason: conversion.discardedTracks.map((d) => d.reason).join(', ') }))
     await conversion.execute()
     await api().file.close(file)
   } catch (e) {
@@ -223,8 +224,8 @@ async function remux(takeId: string) {
 
 function defaultName(title: string, at: number): string {
   const d = new Date(at)
-  const when = d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
-  return `${title.trim() || 'Gravação'} — ${when}`
+  const when = d.toLocaleString(getLocale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+  return `${title.trim() || t('record.defaultName')} — ${when}`
 }
 
 /** Duration, size and sound of a finished recording, and a JPEG of one of its first frames. */

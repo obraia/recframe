@@ -132,8 +132,14 @@ export interface SaveDialogResult {
 }
 
 /** What the app's renderer can ask of the main process (`window.recorder`). */
+export type UiLocale = 'en' | 'es' | 'pt-BR'
+
 export interface RecorderApi {
   platform: string
+  /** Language pinned from outside (`RECFRAME_LOCALE`, for tests and screenshots), else null. */
+  forcedLocale: UiLocale | null
+  /** Tells the main process the UI language (menus, dialogs). */
+  setLocale(locale: UiLocale): void
   browser: {
     navigate(url: string): Promise<void>
     back(): void

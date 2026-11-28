@@ -200,7 +200,7 @@ function EditorBody({ initial, onClose }: { initial: Source[]; onClose: () => vo
     const results = await Promise.allSettled(list.slice(0, room).map((p) => (p.type === 'take' ? loadSource(p.take) : sourceOfImport(p.item))))
     const added = results.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []))
     for (const r of results)
-      if (r.status === 'rejected') toast.error(r.reason instanceof ImportError ? r.reason.message : `Não foi possível adicionar: ${r.reason instanceof Error ? r.reason.message : r.reason}`)
+      if (r.status === 'rejected') toast.error(r.reason instanceof ImportError ? r.reason.message : t('media.addFailed', { error: r.reason instanceof Error ? r.reason.message : String(r.reason) }))
     if (!added.length) return
     setSources((cur) => ({ ...cur, ...Object.fromEntries(added.map((s) => [s.media.id, s])) }))
     const pictures = added.filter((s) => s.media.hasVideo)
@@ -409,7 +409,7 @@ function EditorBody({ initial, onClose }: { initial: Source[]; onClose: () => vo
       {picking && <MediaPicker open initialTab={picking.tab} onClose={() => setPicking(null)} onPick={(list) => void addMedia(list, picking.mode)} />}
       {dropping && (
         <div className="pointer-events-none fixed inset-0 z-[75] grid place-items-center bg-black/60 text-lg font-medium">
-          Solte para adicionar vídeos, áudios ou imagens
+          {t('videoEditor.dropToAdd')}
         </div>
       )}
       <ConfirmDialog
