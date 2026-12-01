@@ -44,8 +44,9 @@ transitions, framing and extra media, and exports to MP4 or WebM.
   - transitions, rotation, flipping and cropping;
   - per-track volume and mute, undo/redo;
   - imported videos, audio and images;
+  - saves the edit as a project to continue later (<kbd>⌘S</kbd>);
   - exports to MP4 (H.264) or WebM (VP9).
-- **Recordings library**: rename, reveal in Finder, move to trash.
+- **Recordings library**: saved projects and takes; rename, reveal in Finder, move to trash.
 - **Three languages**: English, Spanish and Brazilian Portuguese, menus included.
 
 ## Screenshots
@@ -115,7 +116,8 @@ Under `pnpm dev`, the Dock shows "Electron": the name comes from the Electron bi
    panel shows the real output size. It warns you when the window is too small for full quality.
 3. Press **Record**, or <kbd>⌘⇧R</kbd> from anywhere in the app. Use the page, then stop with the
    same shortcut.
-4. The take opens in the **Recordings** library. Open it in the editor, adjust it and export.
+4. The take opens in the **Recordings** library. Open it in the editor, adjust it and export. To
+   come back to an edit later, **Save** it as a project: it shows up above the takes.
 
 Recordings are stored in `~/Movies/RecFrame/<take>/`:
 
@@ -124,7 +126,9 @@ Recordings are stored in `~/Movies/RecFrame/<take>/`:
 - `poster.jpg`;
 - `meta.json`.
 
-Imported media is referenced where it lives, not copied.
+Saved projects are in `~/Movies/RecFrame/Projects/<id>.json`. Like imported media, the recordings
+and files a project uses are referenced where they live, not copied. A project whose media was moved
+to the trash opens again once it is restored.
 
 ### Keyboard shortcuts
 
@@ -135,6 +139,7 @@ Imported media is referenced where it lives, not copied.
 | <kbd>⌘R</kbd> | Reload the page |
 | <kbd>⌘⌥I</kbd> | DevTools for the recorded page |
 | <kbd>Space</kbd>, <kbd>S</kbd>, <kbd>Delete</kbd>, <kbd>←</kbd>/<kbd>→</kbd>, <kbd>⌘Z</kbd> | Editor: play, split, delete, step one frame, undo |
+| <kbd>⌘S</kbd> | Editor: save the project |
 
 ## How it works
 
@@ -199,7 +204,8 @@ The test starts the app with a temporary profile and recordings folder. Then it:
 - records `scripts/fixtures/demo.html` with clicks, cursor changes and typing in a password field;
 - checks the video with `ffprobe` and the event log, including that the password was masked;
 - checks the cursor overlay while and after recording;
-- imports media, then opens the take in the editor and exports it.
+- imports media, then opens the take in the editor and exports it;
+- saves the edit as a project, reopens it from the library and saves a change on close.
 
 Environment variables:
 

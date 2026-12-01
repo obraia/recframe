@@ -118,6 +118,26 @@ recordings.
   output frame is composed on a canvas: layers, transitions, framing, cursor. It is encoded to
   H.264 (MP4) or VP9 (WebM). Sound is mixed with an `OfflineAudioContext`.
 
+### Saved projects
+
+`src/main/projects.ts`, `src/renderer/src/editor/projects.ts`
+
+**Save** (<kbd>⌘S</kbd>) writes the editor's `Project` as it is (tracks, clips, frame, cursor) to
+`<recordings>/Projects/<id>.json`, with its name, duration and the media it uses (`<take id>` or
+`import:<id>`, with their names). The media is referenced, not copied. The first save asks for a
+name; later ones overwrite the file. Writes go to a temporary file that is then renamed.
+
+The editor remembers the exact `Project` it last saved. It has unsaved changes when the current one
+is another object, so undoing back to the saved state counts as saved. Closing with unsaved changes
+offers to save.
+
+Opening a project finds every source again from the takes and imports lists. If one is gone (a take
+in the trash, a moved file), the editor says which and does not open. `restoreProject` fills in
+settings added since the file was written and moves the id counter past the ids in the file, so new
+clips never reuse one.
+
+The library lists projects above the takes, with the poster of the take they are named after.
+
 ### Imported media
 
 `src/main/imports.ts`, `src/renderer/src/editor/importing.ts`
@@ -170,6 +190,7 @@ To add a language, copy `en.ts` and translate it. Then register it in `LOCALES` 
 | Where | What |
 |---|---|
 | `~/Movies/RecFrame/<take>/` | `video.mp4`, `events.json`, `poster.jpg`, `meta.json` |
+| `~/Movies/RecFrame/Projects/` | Saved editing projects (`<id>.json`) |
 | `<userData>/imports.json` | Imported media registry |
 | `<userData>/cursors/` | Rasterized macOS cursors |
 | `<userData>` Local Storage | Record and export settings |

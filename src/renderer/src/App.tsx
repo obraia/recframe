@@ -1,7 +1,7 @@
 import { Globe, Languages, Video } from 'lucide-react'
 import logo from '@/assets/logo.svg'
 import { lazy, Suspense, useEffect, useState } from 'react'
-import type { Take } from '@shared/types'
+import type { EditTarget } from '@/editor/VideoEditor'
 import { BrowserScreen, startRecording } from '@/browser/BrowserScreen'
 import { Select, type SelectOption } from '@/components/inputs/Select'
 import { Toaster } from '@/components/Toaster'
@@ -27,7 +27,7 @@ export function App() {
   useEffect(() => window.recorder.setLocale(locale), [locale])
 
   const [screen, setScreen] = useState<Screen>('browser')
-  const [editing, setEditing] = useState<Take[] | null>(null)
+  const [editing, setEditing] = useState<EditTarget | null>(null)
   const overlays = useOverlays((s) => s.count)
   const status = useRecording((s) => s.status)
   const { takes } = useTakes()
@@ -54,7 +54,7 @@ export function App() {
     useToasts.getState().show(t('app.takeSaved', { width: lastTake.width, height: lastTake.height }), {
       kind: 'success',
       durationMs: 8000,
-      action: { label: t('app.edit'), run: () => setEditing([lastTake]) },
+      action: { label: t('app.edit'), run: () => setEditing({ takes: [lastTake] }) },
     })
   }, [lastTake])
 
@@ -90,7 +90,7 @@ export function App() {
         <div className={cn('flex min-h-0 flex-1', screen !== 'browser' && 'hidden')}>
           <BrowserScreen active={pageVisible} />
         </div>
-        {screen === 'library' && <LibraryScreen onEdit={setEditing} onRecord={() => setScreen('browser')} />}
+        {screen === 'library' && <LibraryScreen onEdit={(takes) => setEditing({ takes })} onOpenProject={(projectId) => setEditing({ projectId })} onRecord={() => setScreen('browser')} />}
       </main>
 
       {editing && (
@@ -101,7 +101,7 @@ export function App() {
             </div>
           }
         >
-          <VideoEditor takes={editing} onClose={() => setEditing(null)} />
+          <VideoEditor target={editing} onClose={() => setEditing(null)} />
         </Suspense>
       )}
       <Toaster />

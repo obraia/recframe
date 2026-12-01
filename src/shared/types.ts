@@ -119,6 +119,31 @@ export interface ImportedMedia {
   missing: boolean
 }
 
+/**
+ * An editing project saved to continue later (`<recordings>/Projects/<id>.json`). It references the
+ * recordings and imported files it uses (by media id), it never copies them.
+ */
+export interface ProjectSummary {
+  id: string
+  name: string
+  /** Unix ms. */
+  createdAt: number
+  updatedAt: number
+  /** Seconds of the edited timeline. */
+  duration: number
+  /**
+   * Media the timeline uses: `id` is a take id or `import:<id>`. The first one is the video the
+   * project is named after (its poster in the library). `name` is kept to say what is missing.
+   */
+  media: { id: string; name: string }[]
+}
+
+export interface ProjectFile extends ProjectSummary {
+  version: 1
+  /** The editor's timeline (tracks, clips, frame, cursor), as the editor wrote it. */
+  timeline: unknown
+}
+
 export interface RecordingTarget {
   id: string
   /** Handle to write the video with `file.write`. */
@@ -191,6 +216,16 @@ export interface RecorderApi {
     /** Takes a file off the list (the file stays where it is). */
     forget(id: string): Promise<void>
     reveal(path: string): void
+  }
+  projects: {
+    /** Newest change first. */
+    list(): Promise<ProjectSummary[]>
+    get(id: string): Promise<ProjectFile>
+    /** Writes the project (a new one when `id` is empty); returns it as saved. */
+    save(project: Omit<ProjectFile, 'id' | 'createdAt' | 'updatedAt'> & { id: string | null }): Promise<ProjectFile>
+    rename(id: string, name: string): Promise<ProjectSummary>
+    /** Moves the project file to the trash (the videos it uses stay). */
+    remove(id: string): Promise<void>
   }
   cursors: {
     /** Pictures for these pointer kinds (unknown kinds get the arrow). */

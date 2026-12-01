@@ -232,6 +232,39 @@ try {
     const e = events.find((x) => x.type === 'cursor' && x.kind === kind)
     if (e) execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(e.t + 0.25), '-i', exported, '-frames:v', '1', path.join(work, `kind-${kind}.png`)])
   }
+
+  // Saved project: save, close, reopen from the library, change it, and save on close.
+  const trackCounts = () => ui.evaluate(() => [...document.querySelectorAll('[data-track]')].map((r) => `${r.dataset.kind}:${r.querySelectorAll('[data-clip]').length}`).join(' '))
+  const before = await trackCounts()
+  await ui.getByRole('button', { name: 'Salvar', exact: true }).first().click()
+  const naming = ui.getByRole('dialog', { name: 'Salvar projeto' })
+  await naming.getByRole('textbox').fill('Projeto smoke')
+  await naming.getByRole('button', { name: 'Salvar', exact: true }).click()
+  await ui.getByText('Projeto “Projeto smoke” salvo').waitFor({ timeout: 10_000 })
+  const projectsDir = path.join(takesDir, 'Projects')
+  const [projectName] = fs.readdirSync(projectsDir)
+  const readProject = () => JSON.parse(fs.readFileSync(path.join(projectsDir, projectName), 'utf8'))
+  log('project file', projectName, JSON.stringify(readProject().media.map((m) => m.name)))
+  // Saved and unchanged: closes without asking.
+  await ui.keyboard.press('Escape')
+  await ui.getByRole('button', { name: 'Exportar' }).waitFor({ state: 'detached', timeout: 5_000 })
+  await ui.getByRole('button', { name: /^Gravações/ }).click()
+  await ui.getByText('Projeto smoke', { exact: true }).waitFor()
+  await ui.getByRole('button', { name: /Abrir o projeto no editor/ }).click()
+  await ui.getByRole('button', { name: 'Exportar' }).waitFor({ timeout: 20_000 })
+  await sleep(800)
+  const after = await trackCounts()
+  log('project reopened', before, '→', after)
+  if (before !== after) throw new Error(`reopened project differs: ${before} vs ${after}`)
+  await ui.getByRole('button', { name: 'Silenciar trilha' }).first().click()
+  await ui.keyboard.press('Escape')
+  await ui.getByRole('dialog', { name: 'Salvar antes de fechar?' }).getByRole('button', { name: 'Salvar', exact: true }).click()
+  await ui.getByRole('button', { name: 'Exportar' }).waitFor({ state: 'detached', timeout: 10_000 })
+  const mutedTracks = readProject().timeline.tracks.filter((t) => t.muted).length
+  log('project saved on close, muted tracks:', mutedTracks)
+  if (mutedTracks !== 1) throw new Error('the change was not saved on close')
+  await ui.screenshot({ path: path.join(work, 'library-projects.png') })
+
   log('work dir', work)
 } catch (e) {
   const ui = app.windows().find((w) => w.url().endsWith('index.html'))

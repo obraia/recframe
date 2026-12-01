@@ -105,6 +105,15 @@ export const en: Messages = {
   'library.trashTitle': 'Move the recording to the Trash?',
   'library.trashBody': '“{name}” goes to the system Trash (you can restore it from there).',
   'library.removeFailed': 'Could not remove: {error}',
+  'library.projects': 'Projects',
+  'library.recordings': 'Recordings',
+  'library.project': 'Project',
+  'library.openProject': 'Open the project in the editor',
+  'library.projectUpdated': 'Edited {date}, {time}',
+  'library.projectMedia_one': '{count} media file',
+  'library.projectMedia_other': '{count} media files',
+  'library.trashProjectTitle': 'Move the project to the Trash?',
+  'library.trashProjectBody': '“{name}” goes to the system Trash. The recordings and files it uses stay where they are.',
 
   // Video player
   'video.play': 'Play',
@@ -152,7 +161,6 @@ export const en: Messages = {
   'editor.filter.mono': 'B&W',
   'editor.filter.noir': 'Noir',
   'editor.filter.sepia': 'Sepia',
-  'editor.discard': 'Discard',
 
   // Video editor
   'videoEditor.title': 'Edit video',
@@ -231,9 +239,23 @@ export const en: Messages = {
   'videoEditor.muteAll': 'Mute everything',
   'videoEditor.unmuteAll': 'Bring the sound back',
   'videoEditor.tooManyClips': 'Limit of {max} clips reached.',
-  'videoEditor.discardTitle': 'Discard your edits?',
-  'videoEditor.discardBody': 'The changes made to this video will be lost.',
   'videoEditor.dropToAdd': 'Drop to add videos, sounds or images',
+
+  // Saved editing projects
+  'project.save': 'Save',
+  'project.saveTitle': 'Save project',
+  'project.name': 'Project name',
+  'project.saveHint': 'A project keeps your edit so you can continue later from the Recordings tab. Videos are not copied: it uses the recordings and imported files where they are.',
+  'project.saved': 'Project “{name}” saved',
+  'project.saveFailed': 'Could not save the project: {error}',
+  'project.upToDate': 'Project saved, no changes',
+  'project.unsaved': 'Unsaved changes',
+  'project.closeTitle': 'Save before closing?',
+  'project.closeBodyNew': 'Save your edit as a project to continue later. If you don’t save, your changes will be lost.',
+  'project.closeBodySaved': 'Changes to “{name}” since you last saved will be lost if you don’t save.',
+  'project.dontSave': 'Don’t save',
+  'project.openError': 'Could not open the project.',
+  'project.missingMedia': 'These files are no longer available: {list}. Restore them (from the Trash, for example) to open the project.',
 
   // Cursor tool
   'cursor.show': 'Show the cursor',

@@ -58,6 +58,13 @@ const api: RecorderApi = {
     forget: (id) => ipcRenderer.invoke('imports:forget', id),
     reveal: (path) => ipcRenderer.send('file:reveal', path),
   },
+  projects: {
+    list: () => ipcRenderer.invoke('projects:list'),
+    get: (id) => ipcRenderer.invoke('projects:get', id),
+    save: (project) => ipcRenderer.invoke('projects:save', project),
+    rename: (id, name) => ipcRenderer.invoke('projects:rename', id, name),
+    remove: (id) => ipcRenderer.invoke('projects:remove', id),
+  },
   cursors: {
     get: (kinds) => ipcRenderer.invoke('cursors:get', kinds),
   },

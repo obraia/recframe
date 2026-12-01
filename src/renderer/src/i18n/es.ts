@@ -105,6 +105,15 @@ export const es: Messages = {
   'library.trashTitle': '¿Mover la grabación a la papelera?',
   'library.trashBody': '“{name}” va a la papelera del sistema (puedes recuperarla desde allí).',
   'library.removeFailed': 'No se pudo eliminar: {error}',
+  'library.projects': 'Proyectos',
+  'library.recordings': 'Grabaciones',
+  'library.project': 'Proyecto',
+  'library.openProject': 'Abrir el proyecto en el editor',
+  'library.projectUpdated': 'Editado el {date}, {time}',
+  'library.projectMedia_one': '{count} archivo',
+  'library.projectMedia_other': '{count} archivos',
+  'library.trashProjectTitle': '¿Mover el proyecto a la papelera?',
+  'library.trashProjectBody': '“{name}” va a la papelera del sistema. Las grabaciones y los archivos que usa siguen donde están.',
 
   // Video player
   'video.play': 'Reproducir',
@@ -152,7 +161,6 @@ export const es: Messages = {
   'editor.filter.mono': 'B/N',
   'editor.filter.noir': 'Noir',
   'editor.filter.sepia': 'Sepia',
-  'editor.discard': 'Descartar',
 
   // Video editor
   'videoEditor.title': 'Editar vídeo',
@@ -231,9 +239,23 @@ export const es: Messages = {
   'videoEditor.muteAll': 'Quitar todo el sonido',
   'videoEditor.unmuteAll': 'Devolver el sonido',
   'videoEditor.tooManyClips': 'Se alcanzó el límite de {max} clips.',
-  'videoEditor.discardTitle': '¿Descartar los cambios?',
-  'videoEditor.discardBody': 'Se perderán los cambios hechos en este vídeo.',
   'videoEditor.dropToAdd': 'Suelta para añadir vídeos, sonidos o imágenes',
+
+  // Saved editing projects
+  'project.save': 'Guardar',
+  'project.saveTitle': 'Guardar proyecto',
+  'project.name': 'Nombre del proyecto',
+  'project.saveHint': 'El proyecto guarda la edición para que sigas más tarde desde la pestaña Grabaciones. Los vídeos no se copian: usa las grabaciones y los archivos importados donde están.',
+  'project.saved': 'Proyecto “{name}” guardado',
+  'project.saveFailed': 'No se pudo guardar el proyecto: {error}',
+  'project.upToDate': 'Proyecto guardado, sin cambios',
+  'project.unsaved': 'Cambios sin guardar',
+  'project.closeTitle': '¿Guardar antes de cerrar?',
+  'project.closeBodyNew': 'Guarda la edición como proyecto para seguir más tarde. Si no la guardas, se perderán los cambios.',
+  'project.closeBodySaved': 'Los cambios en “{name}” desde la última vez que guardaste se perderán si no guardas.',
+  'project.dontSave': 'No guardar',
+  'project.openError': 'No se pudo abrir el proyecto.',
+  'project.missingMedia': 'Estos archivos ya no están disponibles: {list}. Restáuralos (desde la papelera, por ejemplo) para abrir el proyecto.',
 
   // Cursor tool
   'cursor.show': 'Mostrar el cursor',

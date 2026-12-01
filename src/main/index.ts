@@ -6,6 +6,7 @@ import { cursorAssets, warmCursors } from './cursors'
 import { forcedLocale, getMainLocale, isUiLocale, setMainLocale, tm } from './i18n'
 import { addImports, forgetImport, listImports, pickImports, setImportMeta } from './imports'
 import { PageView } from './page'
+import { getProject, listProjects, removeProject, renameProject, saveProject } from './projects'
 import {
   abortFile,
   beginTake,
@@ -200,6 +201,11 @@ function registerIpc() {
   ipcMain.handle('imports:add', (_e, paths: string[]) => addImports(paths))
   ipcMain.handle('imports:setMeta', (_e, id: string, meta: MediaMeta) => setImportMeta(id, meta))
   ipcMain.handle('imports:forget', (_e, id: string) => forgetImport(id))
+  ipcMain.handle('projects:list', () => listProjects())
+  ipcMain.handle('projects:get', (_e, id: string) => getProject(id))
+  ipcMain.handle('projects:save', (_e, project: Parameters<typeof saveProject>[0]) => saveProject(project))
+  ipcMain.handle('projects:rename', (_e, id: string, name: string) => renameProject(id, name))
+  ipcMain.handle('projects:remove', (_e, id: string) => removeProject(id))
   ipcMain.handle('cursors:get', (_e, kinds: string[]) => cursorAssets(kinds))
 }
 

@@ -108,6 +108,15 @@ export const ptBR = {
   'library.trashTitle': 'Mover a gravação para a lixeira?',
   'library.trashBody': '“{name}” vai para a lixeira do sistema (dá para recuperar de lá).',
   'library.removeFailed': 'Não foi possível remover: {error}',
+  'library.projects': 'Projetos',
+  'library.recordings': 'Gravações',
+  'library.project': 'Projeto',
+  'library.openProject': 'Abrir o projeto no editor',
+  'library.projectUpdated': 'Editado em {date}, {time}',
+  'library.projectMedia_one': '{count} mídia',
+  'library.projectMedia_other': '{count} mídias',
+  'library.trashProjectTitle': 'Mover o projeto para a lixeira?',
+  'library.trashProjectBody': '“{name}” vai para a lixeira do sistema. As gravações e os arquivos que ele usa continuam onde estão.',
 
   // Video player
   'video.play': 'Reproduzir',
@@ -155,7 +164,6 @@ export const ptBR = {
   'editor.filter.mono': 'P&B',
   'editor.filter.noir': 'Noir',
   'editor.filter.sepia': 'Sépia',
-  'editor.discard': 'Descartar',
 
   // Video editor
   'videoEditor.title': 'Editar vídeo',
@@ -234,9 +242,23 @@ export const ptBR = {
   'videoEditor.muteAll': 'Tirar todo o som',
   'videoEditor.unmuteAll': 'Devolver o som',
   'videoEditor.tooManyClips': 'Limite de {max} trechos atingido.',
-  'videoEditor.discardTitle': 'Descartar edições?',
-  'videoEditor.discardBody': 'As alterações feitas neste vídeo serão perdidas.',
   'videoEditor.dropToAdd': 'Solte para adicionar vídeos, áudios ou imagens',
+
+  // Saved editing projects
+  'project.save': 'Salvar',
+  'project.saveTitle': 'Salvar projeto',
+  'project.name': 'Nome do projeto',
+  'project.saveHint': 'O projeto guarda a edição para você continuar depois, na aba Gravações. Os vídeos não são copiados: ele usa as gravações e os arquivos importados onde estão.',
+  'project.saved': 'Projeto “{name}” salvo',
+  'project.saveFailed': 'Não foi possível salvar o projeto: {error}',
+  'project.upToDate': 'Projeto salvo, sem alterações',
+  'project.unsaved': 'Alterações não salvas',
+  'project.closeTitle': 'Salvar antes de fechar?',
+  'project.closeBodyNew': 'Salve a edição como projeto para continuar depois. Se não salvar, as alterações serão perdidas.',
+  'project.closeBodySaved': 'As alterações em “{name}” desde o último salvamento serão perdidas se você não salvar.',
+  'project.dontSave': 'Não salvar',
+  'project.openError': 'Não foi possível abrir o projeto.',
+  'project.missingMedia': 'Estes arquivos não estão mais disponíveis: {list}. Restaure-os (da lixeira, por exemplo) para abrir o projeto.',
 
   // Cursor tool
   'cursor.show': 'Mostrar o cursor',

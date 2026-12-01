@@ -1,15 +1,14 @@
-import { AlertTriangle, Loader2, Pause, Play, Redo2, Undo2, Volume2, VolumeX, X } from 'lucide-react'
+import { AlertTriangle, Loader2, Pause, Play, Redo2, Save, Undo2, Volume2, VolumeX, X } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import type { Take } from '@shared/types'
-import { ConfirmDialog } from '@/components/Dialog'
+import { Dialog } from '@/components/Dialog'
 import { Button } from '@/components/ui'
 import { t } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { HeaderButton } from '@/photo/controls'
 import { useHistory } from '@/photo/useHistory'
 import { toast } from '@/stores/toast'
-import { loadCursorPictures } from './cursor'
 import { ExportDialog } from './ExportDialog'
 import { ExportsIndicator } from './ExportsIndicator'
 import { ImportError, sourceOfImport } from './importing'
@@ -32,7 +31,6 @@ import {
   removeClip,
   removeTrack,
   setTrackMuted,
-  sourceOf,
   splitAt,
   totalDuration,
   trimClip,
@@ -43,47 +41,63 @@ import {
   type Sources,
 } from './model'
 import { TimelinePlayer, usePlaying } from './player'
+import { openProject, saveProject, sourceOfTake } from './projects'
 import { Stage } from './Stage'
 import { Timeline } from './Timeline'
 import { TOOLS, type ToolContext, type ToolId } from './tools'
-import { CAPS, mediaOfTake } from './types'
+import { CAPS } from './types'
+
+/** What the editor opens: recordings (in timeline order; several = joined) or a saved project. */
+export type EditTarget = { takes: Take[] } | { projectId: string }
 
 interface Props {
-  /** Recordings to edit, in timeline order (several = joined). */
-  takes: Take[]
+  target: EditTarget
   onClose: () => void
+}
+
+/** The project as it was last saved (`project` is the exact state saved: unchanged means saved). */
+interface Saved {
+  id: string
+  name: string
+  project: Project
+}
+
+interface Loaded {
+  sources: Source[]
+  project?: Project
+  saved?: Saved
 }
 
 const isMac = window.recorder.platform === 'darwin'
 
-/** A recording with its event log, ready for the timeline. */
-async function loadSource(take: Take): Promise<Source> {
-  const events = await window.recorder.takes.events(take.id)
-  await loadCursorPictures([events])
-  return sourceOf(mediaOfTake(take, events))
-}
-
 /** Full-window video editor: trim/split/join recordings, speed, transitions, crop, cursor, audio, export. */
-export function VideoEditor({ takes: takesProp, onClose }: Props) {
-  const [sources, setSources] = useState<Source[] | null>(null)
+export function VideoEditor({ target: targetProp, onClose }: Props) {
+  const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [error, setError] = useState<string | null>(null)
-  // The list is read once: the editor owns the timeline from then on.
-  const [takes] = useState(takesProp)
+  // Read once: the editor owns the timeline from then on.
+  const [target] = useState(targetProp)
 
   useEffect(() => {
     let alive = true
-    Promise.all(takes.map(loadSource))
-      .then((list) => alive && setSources(list))
+    const load: Promise<Loaded> =
+      'takes' in target
+        ? Promise.all(target.takes.map(sourceOfTake)).then((sources) => ({ sources }))
+        : window.recorder.projects.get(target.projectId).then(async (file) => {
+            const { project, sources } = await openProject(file)
+            return { sources, project, saved: { id: file.id, name: file.name, project } }
+          })
+    load
+      .then((l) => alive && setLoaded(l))
       .catch((e: unknown) => alive && setError(e instanceof Error ? e.message : String(e)))
     return () => {
       alive = false
     }
-  }, [takes])
+  }, [target])
 
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={t('videoEditor.title')} className="fixed inset-0 z-[70] flex select-none flex-col bg-black text-white animate-[sg-viewer-in_160ms_ease-out]">
-      {sources ? (
-        <EditorBody initial={sources} onClose={onClose} />
+      {loaded ? (
+        <EditorBody loaded={loaded} onClose={onClose} />
       ) : (
         <>
           <div className={cn('app-drag flex h-12 items-center gap-1 px-1', isMac && 'pl-[84px]')}>
@@ -94,7 +108,7 @@ export function VideoEditor({ takes: takesProp, onClose }: Props) {
             {error ? (
               <div className="max-w-sm">
                 <AlertTriangle className="mx-auto mb-3 size-8 text-warning" />
-                <p className="font-medium">{t('videoEditor.loadError')}</p>
+                <p className="font-medium">{t('projectId' in target ? 'project.openError' : 'videoEditor.loadError')}</p>
                 <p className="mt-1 text-sm text-white/60">{error}</p>
                 <Button className="mt-5" onClick={onClose}>
                   {t('common.close')}
@@ -111,9 +125,9 @@ export function VideoEditor({ takes: takesProp, onClose }: Props) {
   )
 }
 
-function EditorBody({ initial, onClose }: { initial: Source[]; onClose: () => void }) {
-  const [sources, setSources] = useState<Sources>(() => Object.fromEntries(initial.map((s) => [s.media.id, s])))
-  const history = useHistory<Project>(() => initialProject(initial))
+function EditorBody({ loaded, onClose }: { loaded: Loaded; onClose: () => void }) {
+  const [sources, setSources] = useState<Sources>(() => Object.fromEntries(loaded.sources.map((s) => [s.media.id, s])))
+  const history = useHistory<Project>(() => loaded.project ?? initialProject(loaded.sources))
   const { state: project, set, undo, redo, seal } = history
   const [player] = useState(() => new TimelinePlayer(project))
   useEffect(() => () => player.dispose(), [player])
@@ -137,10 +151,15 @@ function EditorBody({ initial, onClose }: { initial: Source[]; onClose: () => vo
   const [picking, setPicking] = useState<{ mode: 'append' | 'layer'; tab: PickerTab } | null>(null)
   const [dropping, setDropping] = useState(false)
   const [confirmDiscard, setConfirmDiscard] = useState(false)
+  const [saved, setSaved] = useState<Saved | null>(loaded.saved ?? null)
+  /** Asking the name of a new project; then stay in the editor or close it. */
+  const [naming, setNaming] = useState<{ then: 'stay' | 'close' } | null>(null)
+  const [saving, setSaving] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => rootRef.current?.focus(), [])
 
-  const dirty = !isPristine(project, sources)
+  // A saved project has unsaved changes when it is not the state saved (undoing back to it is clean).
+  const dirty = saved ? project !== saved.project : !isPristine(project, sources)
   const frameSize: Size = turned(canvasOf(project, sources), project.frame.rot)
 
   // --- Edits ---------------------------------------------------------------------------------------
@@ -197,7 +216,7 @@ function EditorBody({ initial, onClose }: { initial: Source[]; onClose: () => vo
       toast.info(t('videoEditor.tooManyClips', { max: caps.max_clips }))
       return
     }
-    const results = await Promise.allSettled(list.slice(0, room).map((p) => (p.type === 'take' ? loadSource(p.take) : sourceOfImport(p.item))))
+    const results = await Promise.allSettled(list.slice(0, room).map((p) => (p.type === 'take' ? sourceOfTake(p.take) : sourceOfImport(p.item))))
     const added = results.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []))
     for (const r of results)
       if (r.status === 'rejected') toast.error(r.reason instanceof ImportError ? r.reason.message : t('media.addFailed', { error: r.reason instanceof Error ? r.reason.message : String(r.reason) }))
@@ -230,6 +249,35 @@ function EditorBody({ initial, onClose }: { initial: Source[]; onClose: () => vo
     player.seek(at)
   }
 
+  // --- Saving --------------------------------------------------------------------------------------
+  const writeProject = async (name: string, then: 'stay' | 'close') => {
+    setSaving(true)
+    try {
+      const file = await saveProject(project, sources, saved?.id ?? null, name)
+      setSaved({ id: file.id, name: file.name, project })
+      setNaming(null)
+      if (then === 'close') onClose()
+      else toast.success(t('project.saved', { name: file.name }))
+    } catch (e) {
+      toast.error(t('project.saveFailed', { error: e instanceof Error ? e.message : String(e) }))
+    } finally {
+      setSaving(false)
+      // The Save button gets disabled (and the name dialog closes): keep the shortcuts working.
+      requestAnimationFrame(() => {
+        const root = rootRef.current
+        if (root && !root.contains(document.activeElement)) root.focus()
+      })
+    }
+  }
+
+  /** Saves over the project, or asks a name for a new one. */
+  const save = (then: 'stay' | 'close' = 'stay') => {
+    setConfirmDiscard(false)
+    if (saving) return
+    if (saved) void writeProject(saved.name, then)
+    else setNaming({ then })
+  }
+
   const requestClose = useCallback(() => {
     if (dirty) setConfirmDiscard(true)
     else onClose()
@@ -237,7 +285,7 @@ function EditorBody({ initial, onClose }: { initial: Source[]; onClose: () => vo
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     e.stopPropagation()
-    if (exporting || picking || confirmDiscard) return
+    if (exporting || picking || confirmDiscard || naming) return
     if ((e.target as HTMLElement).closest('input, textarea, select')) return
     const mod = e.metaKey || e.ctrlKey
     const key = e.key.toLowerCase()
@@ -248,6 +296,9 @@ function EditorBody({ initial, onClose }: { initial: Source[]; onClose: () => vo
       e.preventDefault()
       if (e.shiftKey) redo()
       else undo()
+    } else if (mod && key === 's') {
+      e.preventDefault()
+      save()
     } else if (mod && key === 'y') {
       e.preventDefault()
       redo()
@@ -313,11 +364,27 @@ function EditorBody({ initial, onClose }: { initial: Source[]; onClose: () => vo
         <HeaderButton label={t('editor.cancel')} icon={X} onClick={requestClose} className="app-no-drag" />
         <h2 className="min-w-0 flex-1 truncate px-1 text-[15px] font-semibold">
           {t('videoEditor.title')}
-          {firstMedia && <span className="ml-2 text-sm font-normal text-white/50">{firstMedia.name}</span>}
+          {(saved || firstMedia) && <span className="ml-2 text-sm font-normal text-white/50">{saved?.name ?? firstMedia?.name}</span>}
+          {saved && dirty && (
+            <span className="ml-1.5 text-sm font-normal text-white/50" title={t('project.unsaved')}>
+              •
+            </span>
+          )}
         </h2>
         <ExportsIndicator className="app-no-drag mr-2" />
         <HeaderButton label={t('editor.undo')} icon={Undo2} onClick={undo} disabled={!history.canUndo} className="app-no-drag" />
         <HeaderButton label={t('editor.redo')} icon={Redo2} onClick={redo} disabled={!history.canRedo} className="app-no-drag" />
+        <Button
+          size="sm"
+          icon={Save}
+          className="app-no-drag ml-2 border-white/15 bg-white/10 text-white hover:bg-white/15"
+          loading={saving}
+          disabled={!!saved && !dirty}
+          title={`${saved && !dirty ? t('project.upToDate') : t('project.save')} (${isMac ? '⌘S' : 'Ctrl+S'})`}
+          onClick={() => save()}
+        >
+          {t('project.save')}
+        </Button>
         <Button variant="primary" size="sm" className="app-no-drag ml-2" onClick={ctx.openExport} disabled={totalDuration(project) <= 0}>
           {t('videoEditor.export')}
         </Button>
@@ -405,22 +472,81 @@ function EditorBody({ initial, onClose }: { initial: Source[]; onClose: () => vo
         </aside>
       </div>
 
-      {exporting && <ExportDialog open onClose={() => setExporting(false)} project={project} sources={sources} name={firstMedia?.name ?? 'video'} />}
+      {exporting && <ExportDialog open onClose={() => setExporting(false)} project={project} sources={sources} name={saved?.name ?? firstMedia?.name ?? 'video'} />}
       {picking && <MediaPicker open initialTab={picking.tab} onClose={() => setPicking(null)} onPick={(list) => void addMedia(list, picking.mode)} />}
       {dropping && (
         <div className="pointer-events-none fixed inset-0 z-[75] grid place-items-center bg-black/60 text-lg font-medium">
           {t('videoEditor.dropToAdd')}
         </div>
       )}
-      <ConfirmDialog
+      <Dialog
         open={confirmDiscard}
-        title={t('videoEditor.discardTitle')}
-        body={t('videoEditor.discardBody')}
-        confirmLabel={t('editor.discard')}
-        danger
+        title={t('project.closeTitle')}
         onClose={() => setConfirmDiscard(false)}
-        onConfirm={onClose}
-      />
+        footer={
+          <>
+            <Button variant="ghost" className="mr-auto text-danger" onClick={onClose}>
+              {t('project.dontSave')}
+            </Button>
+            <Button variant="ghost" onClick={() => setConfirmDiscard(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button variant="primary" icon={Save} onClick={() => save('close')} autoFocus>
+              {t('project.save')}
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-muted">{saved ? t('project.closeBodySaved', { name: saved.name }) : t('project.closeBodyNew')}</p>
+      </Dialog>
+      {naming && (
+        <NameDialog
+          initial={firstMedia?.name ?? ''}
+          saving={saving}
+          onClose={() => setNaming(null)}
+          onSave={(name) => void writeProject(name, naming.then)}
+        />
+      )}
     </div>
+  )
+}
+
+/** Name of a project saved for the first time. */
+function NameDialog({ initial, saving, onSave, onClose }: { initial: string; saving: boolean; onSave: (name: string) => void; onClose: () => void }) {
+  const [name, setName] = useState(initial)
+  const submit = () => name.trim() && onSave(name.trim())
+  return (
+    <Dialog
+      open
+      title={t('project.saveTitle')}
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            {t('common.cancel')}
+          </Button>
+          <Button variant="primary" icon={Save} loading={saving} disabled={!name.trim()} onClick={submit}>
+            {t('project.save')}
+          </Button>
+        </>
+      }
+    >
+      <label className="block text-sm">
+        <span className="text-muted">{t('project.name')}</span>
+        <input
+          autoFocus
+          value={name}
+          maxLength={120}
+          onChange={(e) => setName(e.target.value)}
+          onFocus={(e) => e.currentTarget.select()}
+          onKeyDown={(e) => {
+            e.stopPropagation()
+            if (e.key === 'Enter') submit()
+          }}
+          className="mt-1 h-10 w-full rounded-lg border border-line bg-bg px-3 text-fg outline-none focus:border-accent"
+        />
+      </label>
+      <p className="mt-2 text-xs text-muted">{t('project.saveHint')}</p>
+    </Dialog>
   )
 }

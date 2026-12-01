@@ -148,6 +148,19 @@ export function initialProject(sources: Source[]): Project {
   return { tracks: [video, audio], frame: NO_FRAME, cursor: DEFAULT_CURSOR }
 }
 
+/**
+ * A project read from a file: missing settings get their defaults, and new clips, tracks and links
+ * get ids the project does not use yet.
+ */
+export function restoreProject(raw: unknown): Project {
+  const p = raw as Partial<Project> | null
+  if (!p || !Array.isArray(p.tracks) || !p.tracks.some((t) => t.kind === 'video')) throw new Error('invalid project')
+  const project: Project = { tracks: p.tracks, frame: { ...NO_FRAME, ...p.frame }, cursor: { ...DEFAULT_CURSOR, ...p.cursor } }
+  const ids = project.tracks.flatMap((t) => [t.id, ...t.clips.flatMap((c) => [c.id, c.link ?? ''])])
+  for (const id of ids) seq = Math.max(seq, Number(/-(\d+)$/.exec(id)?.[1] ?? 0))
+  return project
+}
+
 // --- Queries -------------------------------------------------------------------------------------------
 
 /** Length of a clip in the output. */
