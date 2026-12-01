@@ -2,7 +2,7 @@
   "name": "recframe",
   "productName": "RecFrame",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A Chromium-based browser for recording polished screen captures of web apps, with a built-in video editor",
   "license": "MIT",
   "author": "Bryan Diniz <obraiadev@gmail.com>",
