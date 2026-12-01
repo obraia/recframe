@@ -38,9 +38,21 @@ async function load(): Promise<ImportedMedia[]> {
   return cache
 }
 
+let writing: Promise<void> = Promise.resolve()
+
+/**
+ * Writes run one at a time (probes of several files save at once, and overlapping writes of one
+ * file leave it corrupt), each to a temporary file first.
+ */
 async function save(list: ImportedMedia[]) {
   cache = list
-  await fs.writeFile(file(), JSON.stringify(list, null, 2))
+  const write = async () => {
+    const tmp = `${file()}.tmp`
+    await fs.writeFile(tmp, JSON.stringify(cache, null, 2))
+    await fs.rename(tmp, file())
+  }
+  writing = writing.then(write, write)
+  await writing
 }
 
 const urlOf = (id: string) => `media://import/${id}`
