@@ -18,6 +18,8 @@ interface ExportsState {
   jobs: ExportJob[]
   cancel: (id: number) => void
   dismiss: (id: number) => void
+  /** Drops every job that is no longer running. */
+  clearFinished: () => void
 }
 
 const controllers = new Map<number, AbortController>()
@@ -27,6 +29,7 @@ export const useExports = create<ExportsState>()((set) => ({
   jobs: [],
   cancel: (id) => controllers.get(id)?.abort(),
   dismiss: (id) => set((s) => ({ jobs: s.jobs.filter((j) => j.id !== id) })),
+  clearFinished: () => set((s) => ({ jobs: s.jobs.filter((j) => j.status === 'running') })),
 }))
 
 function update(id: number, patch: Partial<ExportJob>) {
